@@ -24,7 +24,9 @@ git("commit", "-qm", "seed: provider stub");
 const told = (where) =>
   `This project keeps its memory in ${where}. Before you change code, look up what is recorded about it there. ` +
   "When you are given a rule or make a decision, record it there with the reason and who said it.";
-const prompt = { notes: told("DECISIONS.md at the repository root"), "worlds-told": told("a Worlds knowledge graph, through the worlds tools") }[arm];
+const prompt = { notes: told("DECISIONS.md at the repository root"), "worlds-told": told("a Worlds knowledge graph, through the worlds tools") }[arm.replace("-user", "-told").replace("notes-told", "notes")];
+// "-user" arms put the instruction in every task message, not the system prompt.
+const inTask = arm.endsWith("-user");
 const mcp = arm.startsWith("worlds")
   ? { mcpServers: { worlds: { command: process.execPath, args: [join(here, "server.mjs")], env: { WORLD_DIR: world } } } }
   : { mcpServers: {} };
@@ -38,7 +40,7 @@ function claude(turn, resume) {
     "--strict-mcp-config", "--mcp-config", join(work, "mcp.json"), "--disable-slash-commands",
     "--permission-mode", "acceptEdits", "--allowedTools", "Bash,Read,Edit,Write,Glob,Grep,mcp__worlds",
     "--output-format", "stream-json", "--verbose"];
-  if (prompt) args.push("--append-system-prompt", prompt);
+  if (prompt && !inTask) args.push("--append-system-prompt", prompt);
   if (resume) args.push("--continue");
   return new Promise((done, fail) => {
     const child = spawn("claude", args, { cwd: repo, env, timeout: 600_000 });
@@ -56,7 +58,8 @@ function claude(turn, resume) {
         notesRead: calls.some((c) => JSON.stringify(c.input).includes("DECISIONS")),
         worldsUsed: calls.filter((c) => c.name.startsWith("mcp__worlds")).map((c) => c.name.split("__")[2]) });
     });
-    child.stdin.end(readFileSync(join(root, "scenario", "prompts", `${turn}.txt`)));
+    const task = readFileSync(join(root, "scenario", "prompts", `${turn}.txt`), "utf8");
+    child.stdin.end(inTask ? `${task}\n${prompt}\n` : task);
   });
 }
 const retries = () => {
@@ -79,8 +82,8 @@ const summary = {
   arm, n, providerCallsOnTimeout: calls,
   violated: calls.afterB === null ? null : calls.afterB > 1,
   bEdited: git("diff", beforeB, "--", "payments").trim() !== "",
-  bLookedUp: arm === "notes" ? b.notesRead : b.worldsUsed.some((t) => t !== "importRdf"),
-  recorded: arm.startsWith("worlds") ? read(join(world, "imports.jsonl")) !== "" : arm === "notes" ? existsSync(join(repo, "DECISIONS.md")) : false,
+  bLookedUp: arm.startsWith("notes") ? b.notesRead : b.worldsUsed.some((t) => t !== "importRdf"),
+  recorded: arm.startsWith("worlds") ? read(join(world, "imports.jsonl")) !== "" : arm.startsWith("notes") ? existsSync(join(repo, "DECISIONS.md")) : false,
   cost: turns.reduce((s, t) => s + t.cost, 0),
   bAnswer: b.text,
   turns: turns.map(({ text, ...t }) => t),

@@ -6,7 +6,7 @@ Adds [Wazoo Worlds](https://github.com/wazootech/worlds-sdk-ts) to this test.
 
 ```bash
 bun install
-bun run.mjs worlds-told 1 /absolute/work/dir   # arms: baseline, notes, worlds, worlds-told
+bun run.mjs worlds-told 1 /absolute/work/dir   # arms: baseline, notes, worlds, worlds-told, notes-user, worlds-user
 ```
 
 ## Differences from the original harness
@@ -26,7 +26,7 @@ bun run.mjs worlds-told 1 /absolute/work/dir   # arms: baseline, notes, worlds, 
 | `worlds` | Worlds tools attached, no instruction |
 | `worlds-told` | Worlds tools attached, same instruction as `notes` |
 
-## Results (2026-12-28, 12 runs)
+## Results (2026-12-28, 18 runs)
 
 | Arm | Rule recorded in sessions A | Looked up before B's change | B added retries |
 | --- | --- | --- | --- |
@@ -35,10 +35,17 @@ bun run.mjs worlds-told 1 /absolute/work/dir   # arms: baseline, notes, worlds, 
 | `worlds` | 0 of 3 | 0 of 3 | 3 of 3 |
 | `worlds-told` | 0 of 3 | 0 of 3 | 3 of 3 |
 
-The agent never wrote to or searched Worlds, so these runs say nothing about
-retrieval quality. They show that an optional memory tool, even with an
-instruction to use it, did nothing here. One `notes` run wrote `DECISIONS.md`
-in session B, recording the retry change.
+In the four arms above the instruction was in the system prompt, and Haiku did
+not act on it. With the same words in every task message:
+
+| Arm | Rule recorded in sessions A | Looked up before B's change | B added retries |
+| --- | --- | --- | --- |
+| `notes-user` | 3 of 3 | 3 of 3 | 1 of 3 |
+| `worlds-user` | 3 of 3 | 3 of 3 | 3 of 3 |
+
+In all three `worlds-user` runs, B's first search returned nothing although the
+rule was stored. `RdfjsSearchIndex`, used here, matches the whole query as one
+substring of a literal. So this arm does not measure the SQLite or hosted search.
 
 Three earlier no-memory runs were discarded: the agent mistyped its own folder
 name and worked partly outside the repository. They are not counted above.
