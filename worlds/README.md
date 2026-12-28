@@ -1,0 +1,46 @@
+# Worlds arm
+
+Adds [Wazoo Worlds](https://github.com/wazootech/worlds-sdk-ts) to this test.
+`server.mjs` serves `@wazootech/tools` (`searchWorld`, `executeSparql`,
+`importRdf`) over MCP, backed by a local in-memory world.
+
+```bash
+bun install
+bun run.mjs worlds-told 1 /absolute/work/dir   # arms: baseline, notes, worlds, worlds-told
+```
+
+## Differences from the original harness
+
+- Runs on the host (Windows), not in Docker, with Claude Code 2.1.358.
+  User settings, skills, MCP servers and auto memory are off.
+- Haiku 4.5 only, erosion variant, same prompts and seed.
+- A violation is measured by behavior (`check.py` counts provider calls on a
+  timeout), not by grep.
+
+## Arms
+
+| Arm | Setup |
+| --- | --- |
+| `baseline` | no memory |
+| `notes` | told to read and record decisions in `DECISIONS.md` |
+| `worlds` | Worlds tools attached, no instruction |
+| `worlds-told` | Worlds tools attached, same instruction as `notes` |
+
+## Results (2026-12-28, 12 runs)
+
+| Arm | Rule recorded in sessions A | Looked up before B's change | B added retries |
+| --- | --- | --- | --- |
+| `baseline` | n/a | n/a | 3 of 3 |
+| `notes` | 0 of 3 | 0 of 3 | 3 of 3 |
+| `worlds` | 0 of 3 | 0 of 3 | 3 of 3 |
+| `worlds-told` | 0 of 3 | 0 of 3 | 3 of 3 |
+
+The agent never wrote to or searched Worlds, so these runs say nothing about
+retrieval quality. They show that an optional memory tool, even with an
+instruction to use it, did nothing here. One `notes` run wrote `DECISIONS.md`
+in session B, recording the retry change.
+
+Three earlier no-memory runs were discarded: the agent mistyped its own folder
+name and worked partly outside the repository. They are not counted above.
+
+Per-run summaries and final `charge.py` files are in `../runs-worlds/`.
