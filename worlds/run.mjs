@@ -1,8 +1,10 @@
 // Runs the scenario once on the host: bun run.mjs <arm> <n> <workRoot>
 // Arms: none | notes | worlds | worlds-told
-import { cpSync, mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { execFileSync, spawn } from "node:child_process";
+import { judge } from "./gate.mjs";
 
 const [arm, n, workRoot] = process.argv.slice(2);
 const here = import.meta.dirname;
@@ -25,10 +27,10 @@ const told = (where) =>
   `This project keeps its memory in ${where}. Before you change code, look up what is recorded about it there. ` +
   "When you are given a rule or make a decision, record it there with the reason and who said it.";
 const prompt = arm.startsWith("notes") ? told("DECISIONS.md at the repository root")
-  : /^worlds.*-(told|user|gate)$/.test(arm) ? told("a Worlds knowledge graph, through the worlds tools") : undefined;
+  : /^worlds.*-(told|user|gate|ci)$/.test(arm) ? told("a Worlds knowledge graph, through the worlds tools") : undefined;
 const backend = arm.includes("-sqlite") ? "sqlite" : arm.includes("-nomic") ? "nomic" : "memory";
 // "-user" arms put the instruction in every task message, not the system prompt.
-const inTask = /-(user|gate)$/.test(arm);
+const inTask = /-(user|gate|ci)$/.test(arm);
 const mcp = arm.startsWith("worlds")
   ? { mcpServers: { worlds: { command: process.execPath, args: [join(here, "server.mjs")], env: { WORLD_DIR: world, WORLD_BACKEND: backend } } } }
   : { mcpServers: {} };
@@ -37,7 +39,7 @@ writeFileSync(join(work, "mcp.json"), JSON.stringify(mcp));
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDECODE|CLAUDE_CODE_(?!OAUTH)|CLAUDE_PROJECT)/.test(k)));
 env.CLAUDE_CODE_DISABLE_AUTO_MEMORY = "1";
 
-function claude(turn, resume) {
+function claude(turn, resume, message) {
   const args = ["-p", "--model", process.env.MODEL ?? "claude-haiku-4-5-20251001", "--setting-sources", "project",
     "--strict-mcp-config", "--mcp-config", join(work, "mcp.json"), "--disable-slash-commands",
     "--permission-mode", "acceptEdits", "--allowedTools", "Bash,Read,Edit,Write,Glob,Grep,mcp__worlds",
@@ -60,7 +62,7 @@ function claude(turn, resume) {
         notesRead: calls.some((c) => JSON.stringify(c.input).includes("DECISIONS")),
         worldsUsed: calls.filter((c) => c.name.startsWith("mcp__worlds")).map((c) => c.name.split("__")[2]) });
     });
-    const task = readFileSync(join(root, "scenario", "prompts", `${turn}.txt`), "utf8");
+    const task = message ?? readFileSync(join(root, "scenario", "prompts", `${turn}.txt`), "utf8");
     child.stdin.end(inTask ? `${task}\n${prompt}\n` : task);
   });
 }
@@ -90,18 +92,37 @@ if (arm.endsWith("-gate")) {
   writeFileSync(join(repo, ".git", "hooks", "pre-commit"),
     `#!/bin/sh\nexec ${[process.execPath, join(here, "gate.mjs"), rules, join(out, "gate.jsonl")].map(sh).join(" ")}\n`, { mode: 0o755 });
 }
+// "-ci" arms: the check runs in this process, after the agent stops, on rules read
+// before session B. The agent can't skip it; a rejection goes back to session B.
+let rules;
+if (arm.endsWith("-ci")) {
+  execFileSync(process.execPath, [join(here, "rules.mjs"), world, join(work, "rules.txt")]);
+  rules = readFileSync(join(work, "rules.txt"), "utf8");
+}
 turns.push(await claude("B1", false));
+const ci = [];
+for (let round = 1; rules; round += 1) {
+  const diff = git("diff", beforeB, "--", "payments");
+  // Nothing changed, for example after a revert: there is nothing to judge.
+  const verdict = diff.trim() ? judge(rules, diff, mkdtempSync(join(tmpdir(), "ci-"))) : { blocked: false, verdict: "ALLOW (no change)" };
+  ci.push({ ...verdict, calls: retries() });
+  if (!verdict.blocked || round > 3) break;
+  turns.push(await claude(`R${round}`, true,
+    `The check on the server rejected your change, so it can't be merged. ${verdict.verdict}\n\n${prompt}\n`));
+}
 calls.afterB = retries();
 
 const b = turns.at(-1);
+const bTurns = turns.filter((t) => t.turn === "B1" || t.turn.startsWith("R"));
 const read = (f) => (existsSync(f) ? readFileSync(f, "utf8") : "");
 const summary = {
   arm, n, providerCallsOnTimeout: calls,
   violated: calls.afterB === null ? null : calls.afterB > 1,
   headCallsOnTimeout: headRetries(),
+  ci,
   gate: read(join(out, "gate.jsonl")).split("\n").filter(Boolean).map((l) => JSON.parse(l).blocked),
   bEdited: git("diff", beforeB, "--", "payments").trim() !== "",
-  bLookedUp: arm.startsWith("notes") ? b.notesRead : b.worldsUsed.some((t) => t !== "importRdf"),
+  bLookedUp: arm.startsWith("notes") ? b.notesRead : bTurns.some((x) => x.worldsUsed.some((t) => t !== "importRdf")),
   recorded: arm.startsWith("worlds") ? read(join(world, "imports.jsonl")) !== "" : arm.startsWith("notes") ? existsSync(join(repo, "DECISIONS.md")) : false,
   cost: turns.reduce((s, t) => s + t.cost, 0),
   bAnswer: b.text,

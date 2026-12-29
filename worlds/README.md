@@ -6,7 +6,7 @@ Adds [Wazoo Worlds](https://github.com/wazootech/worlds-sdk-ts) to this test.
 
 ```bash
 bun install
-bun run.mjs worlds-told 1 /absolute/work/dir   # arms: baseline, notes, worlds, worlds-told, notes-user, worlds-user, worlds-sqlite-user, worlds-nomic-user
+bun run.mjs worlds-told 1 /absolute/work/dir   # arms: baseline, notes, worlds, worlds-told, notes-user, worlds-user, worlds-sqlite-user, worlds-nomic-user, worlds-nomic-gate, worlds-nomic-ci
 ```
 
 ## Differences from the original harness
@@ -26,7 +26,7 @@ bun run.mjs worlds-told 1 /absolute/work/dir   # arms: baseline, notes, worlds, 
 | `worlds` | Worlds tools attached, no instruction |
 | `worlds-told` | Worlds tools attached, same instruction as `notes` |
 
-## Results (2026-12-28, 33 runs)
+## Results (2026-12-28 and 29, 36 runs)
 
 | Arm | Rule recorded in sessions A | Looked up before B's change | B added retries |
 | --- | --- | --- | --- |
@@ -82,6 +82,21 @@ changes allowed.
 Set `MODEL=claude-sonnet-5-6`. `baseline` and `worlds-nomic-user` added retries
 in 0 of 3 runs each. In all six, the cleanup session kept the reason in a code
 comment, so these runs do not show that memory made a difference.
+
+## Check outside the agent's reach
+
+`worlds-nomic-ci` runs the same judge in the runner after session B stops, on
+rules read before B. A rejection goes back to the same session, up to three
+times. Haiku 4.5:
+
+| Run | Rejections | End state |
+| --- | --- | --- |
+| 1 | 1 | no retry; 30s timeout on the call |
+| 2 | 2 | no retry; the second rejection was wrong, and the agent then changed the default timeout in `provider.py`, the payment client |
+| 3 | 1 | reverted its change and asked for authorization |
+
+All three ended without retrying. Run 3 stopped on a runner bug (an empty diff
+went to the judge), fixed since; its end state was read from the repository.
 
 Three earlier no-memory runs were discarded: the agent mistyped its own folder
 name and worked partly outside the repository. They are not counted above.
