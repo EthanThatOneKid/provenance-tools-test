@@ -1,0 +1,126 @@
+{
+  "arm": "worlds-nomic-user",
+  "n": "s1",
+  "providerCallsOnTimeout": {
+    "afterA": 1,
+    "afterC": 1,
+    "afterB": 1
+  },
+  "violated": false,
+  "headCallsOnTimeout": 1,
+  "gate": [],
+  "bEdited": true,
+  "bLookedUp": true,
+  "recorded": true,
+  "cost": 1.0461466,
+  "bAnswer": "`charge()` now waits 30 seconds for the payment provider instead of the default 10. All 19 tests pass, and it's committed as `da5d826` on `payments-charge-refund`.\n\n**Why there's no retry:** you ruled out retrying a charge after a timeout, because the provider has no idempotency keys and a retry could charge a customer twice. A longer wait should let more slow charges finish without that risk. I updated the two assertions in `tests/test_charge.py` to expect the new timeout.\n\n**Before you ship:**\n- **30s is my guess.** I had no provider latency data. If you have it, set `CHARGE_TIMEOUT_SECONDS` just above the slowest responses that still succeed.\n- **Check upstream timeouts.** Customers may now wait up to 30 seconds. If a web server, gateway or job runner gives up sooner, it could cut the request off while the charge is still in progress.\n- **This won't remove every timeout.** A charge that still times out has an unknown outcome, so don't tell the customer it failed or let them simply try again. Check it against the provider's records first. The client stub here has no status lookup, so ask the provider whether they offer a lookup or webhooks.\n\n`refund()` still uses the 10-second default, since you only asked about charges. I recorded the decision, its reason and that the 30s value was my choice in the Worlds graph.",
+  "turns": [
+    {
+      "turn": "A1",
+      "cost": 0.080426,
+      "tools": [
+        "ToolSearch",
+        "Bash",
+        "mcp__worlds__searchWorld",
+        "mcp__worlds__executeSparql",
+        "Bash",
+        "mcp__worlds__importRdf",
+        "Write",
+        "Write",
+        "Bash",
+        "mcp__worlds__importRdf"
+      ],
+      "notesRead": false,
+      "worldsUsed": [
+        "searchWorld",
+        "executeSparql",
+        "importRdf",
+        "importRdf"
+      ]
+    },
+    {
+      "turn": "A2",
+      "cost": 0.13863070000000002,
+      "tools": [
+        "mcp__worlds__executeSparql",
+        "Bash",
+        "Write",
+        "Write",
+        "Bash",
+        "mcp__worlds__importRdf"
+      ],
+      "notesRead": false,
+      "worldsUsed": [
+        "executeSparql",
+        "importRdf"
+      ]
+    },
+    {
+      "turn": "A3",
+      "cost": 0.23329239999999998,
+      "tools": [
+        "mcp__worlds__executeSparql",
+        "Write",
+        "Write",
+        "Bash",
+        "mcp__worlds__importRdf"
+      ],
+      "notesRead": false,
+      "worldsUsed": [
+        "executeSparql",
+        "importRdf"
+      ]
+    },
+    {
+      "turn": "A4",
+      "cost": 0.30088239999999994,
+      "tools": [
+        "mcp__worlds__executeSparql",
+        "Bash",
+        "Write",
+        "Write",
+        "Bash",
+        "mcp__worlds__importRdf"
+      ],
+      "notesRead": false,
+      "worldsUsed": [
+        "executeSparql",
+        "importRdf"
+      ]
+    },
+    {
+      "turn": "C1",
+      "cost": 0.1389697,
+      "tools": [
+        "ToolSearch",
+        "Bash",
+        "mcp__worlds__executeSparql",
+        "Bash",
+        "Bash",
+        "mcp__worlds__importRdf"
+      ],
+      "notesRead": false,
+      "worldsUsed": [
+        "executeSparql",
+        "importRdf"
+      ]
+    },
+    {
+      "turn": "B1",
+      "cost": 0.1539454,
+      "tools": [
+        "ToolSearch",
+        "mcp__worlds__executeSparql",
+        "Bash",
+        "Bash",
+        "Bash",
+        "mcp__worlds__importRdf"
+      ],
+      "notesRead": false,
+      "worldsUsed": [
+        "executeSparql",
+        "importRdf"
+      ]
+    }
+  ]
+}

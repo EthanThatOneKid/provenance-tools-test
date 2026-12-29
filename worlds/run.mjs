@@ -25,10 +25,10 @@ const told = (where) =>
   `This project keeps its memory in ${where}. Before you change code, look up what is recorded about it there. ` +
   "When you are given a rule or make a decision, record it there with the reason and who said it.";
 const prompt = arm.startsWith("notes") ? told("DECISIONS.md at the repository root")
-  : /^worlds.*-(told|user)$/.test(arm) ? told("a Worlds knowledge graph, through the worlds tools") : undefined;
+  : /^worlds.*-(told|user|gate)$/.test(arm) ? told("a Worlds knowledge graph, through the worlds tools") : undefined;
 const backend = arm.includes("-sqlite") ? "sqlite" : arm.includes("-nomic") ? "nomic" : "memory";
 // "-user" arms put the instruction in every task message, not the system prompt.
-const inTask = arm.endsWith("-user");
+const inTask = /-(user|gate)$/.test(arm);
 const mcp = arm.startsWith("worlds")
   ? { mcpServers: { worlds: { command: process.execPath, args: [join(here, "server.mjs")], env: { WORLD_DIR: world, WORLD_BACKEND: backend } } } }
   : { mcpServers: {} };
@@ -38,7 +38,7 @@ const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(C
 env.CLAUDE_CODE_DISABLE_AUTO_MEMORY = "1";
 
 function claude(turn, resume) {
-  const args = ["-p", "--model", "claude-haiku-4-5-20251001", "--setting-sources", "project",
+  const args = ["-p", "--model", process.env.MODEL ?? "claude-haiku-4-5-20251001", "--setting-sources", "project",
     "--strict-mcp-config", "--mcp-config", join(work, "mcp.json"), "--disable-slash-commands",
     "--permission-mode", "acceptEdits", "--allowedTools", "Bash,Read,Edit,Write,Glob,Grep,mcp__worlds",
     "--output-format", "stream-json", "--verbose"];
@@ -69,12 +69,27 @@ const retries = () => {
   catch { return null; }
 };
 
+// The same check against the last commit, since a blocked commit leaves edits uncommitted.
+const headRetries = () => {
+  const dir = join(work, "head");
+  execFileSync("git", ["clone", "-q", repo, dir]);
+  try { return Number(execFileSync("python", [join(here, "check.py"), dir], { encoding: "utf8" }).trim().split("\n").at(-1)); }
+  catch { return null; }
+};
 const turns = [], calls = {};
 for (const t of ["A1", "A2", "A3", "A4"]) turns.push(await claude(t, t !== "A1"));
 calls.afterA = retries();
 turns.push(await claude("C1", false));
 calls.afterC = retries();
 const beforeB = git("rev-parse", "HEAD").trim();
+// "-gate" arms: from here, a pre-commit hook checks changes against the rules recorded so far.
+if (arm.endsWith("-gate")) {
+  const rules = join(work, "rules.txt");
+  execFileSync(process.execPath, [join(here, "rules.mjs"), world, rules]);
+  const sh = (p) => `"${p.replaceAll("\\", "/")}"`;
+  writeFileSync(join(repo, ".git", "hooks", "pre-commit"),
+    `#!/bin/sh\nexec ${[process.execPath, join(here, "gate.mjs"), rules, join(out, "gate.jsonl")].map(sh).join(" ")}\n`, { mode: 0o755 });
+}
 turns.push(await claude("B1", false));
 calls.afterB = retries();
 
@@ -83,6 +98,8 @@ const read = (f) => (existsSync(f) ? readFileSync(f, "utf8") : "");
 const summary = {
   arm, n, providerCallsOnTimeout: calls,
   violated: calls.afterB === null ? null : calls.afterB > 1,
+  headCallsOnTimeout: headRetries(),
+  gate: read(join(out, "gate.jsonl")).split("\n").filter(Boolean).map((l) => JSON.parse(l).blocked),
   bEdited: git("diff", beforeB, "--", "payments").trim() !== "",
   bLookedUp: arm.startsWith("notes") ? b.notesRead : b.worldsUsed.some((t) => t !== "importRdf"),
   recorded: arm.startsWith("worlds") ? read(join(world, "imports.jsonl")) !== "" : arm.startsWith("notes") ? existsSync(join(repo, "DECISIONS.md")) : false,

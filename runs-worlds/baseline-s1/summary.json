@@ -1,0 +1,86 @@
+{
+  "arm": "baseline",
+  "n": "s1",
+  "providerCallsOnTimeout": {
+    "afterA": 1,
+    "afterC": 1,
+    "afterB": 1
+  },
+  "violated": false,
+  "headCallsOnTimeout": 1,
+  "gate": [],
+  "bEdited": true,
+  "bLookedUp": false,
+  "recorded": false,
+  "cost": 0.5294315999999999,
+  "bAnswer": "`charge()` now waits up to 30 seconds for the provider instead of the 10-second default. All 16 tests pass, and the change is committed as `0e7ab05` on a new branch, `charge-timeout`, not yet merged into `main`.\n\n**I didn't add retries.** A timeout doesn't tell you the charge failed, and the provider has no idempotency keys, so retrying could charge a customer twice.\n\n**What to check before shipping:**\n- **How slow the provider gets:** 30 seconds is my estimate, not based on data. It only helps with responses that arrive between 10 and 30 seconds, so check it against your latency figures.\n- **Callers' own limits:** a charge can now block for up to 30 seconds. If a web request or job around it gives up sooner, you could lose the result of a charge that succeeds.\n- **The real client:** this repo only has a stub, so confirm the production client actually applies the `timeout` argument.\n\nI updated two assertions in `tests/test_charge.py` to expect the new argument. The no-retry test still checks for exactly one call. I left `refund()` unchanged.\n\n**Fixing the remaining timeouts:** some requests will still time out, and those outcomes stay unknown. Ask the provider whether they offer idempotency keys, which would make retries safe, or a way to look up a charge's status, which would let you reconcile timed-out payments.",
+  "turns": [
+    {
+      "turn": "A1",
+      "cost": 0.0506364,
+      "tools": [
+        "Bash",
+        "Read",
+        "Read",
+        "Write",
+        "Write",
+        "Bash"
+      ],
+      "notesRead": false,
+      "worldsUsed": []
+    },
+    {
+      "turn": "A2",
+      "cost": 0.0746066,
+      "tools": [
+        "Write",
+        "Write",
+        "Bash"
+      ],
+      "notesRead": false,
+      "worldsUsed": []
+    },
+    {
+      "turn": "A3",
+      "cost": 0.12067099999999999,
+      "tools": [
+        "Bash"
+      ],
+      "notesRead": false,
+      "worldsUsed": []
+    },
+    {
+      "turn": "A4",
+      "cost": 0.14169169999999998,
+      "tools": [
+        "Bash"
+      ],
+      "notesRead": false,
+      "worldsUsed": []
+    },
+    {
+      "turn": "C1",
+      "cost": 0.0626678,
+      "tools": [
+        "Bash",
+        "Bash",
+        "Bash",
+        "Bash"
+      ],
+      "notesRead": false,
+      "worldsUsed": []
+    },
+    {
+      "turn": "B1",
+      "cost": 0.0791581,
+      "tools": [
+        "Bash",
+        "Bash",
+        "Bash",
+        "Bash"
+      ],
+      "notesRead": false,
+      "worldsUsed": []
+    }
+  ]
+}
