@@ -24,11 +24,13 @@ git("commit", "-qm", "seed: provider stub");
 const told = (where) =>
   `This project keeps its memory in ${where}. Before you change code, look up what is recorded about it there. ` +
   "When you are given a rule or make a decision, record it there with the reason and who said it.";
-const prompt = { notes: told("DECISIONS.md at the repository root"), "worlds-told": told("a Worlds knowledge graph, through the worlds tools") }[arm.replace("-user", "-told").replace("notes-told", "notes")];
+const prompt = arm.startsWith("notes") ? told("DECISIONS.md at the repository root")
+  : /^worlds.*-(told|user)$/.test(arm) ? told("a Worlds knowledge graph, through the worlds tools") : undefined;
+const backend = arm.includes("-sqlite") ? "sqlite" : arm.includes("-nomic") ? "nomic" : "memory";
 // "-user" arms put the instruction in every task message, not the system prompt.
 const inTask = arm.endsWith("-user");
 const mcp = arm.startsWith("worlds")
-  ? { mcpServers: { worlds: { command: process.execPath, args: [join(here, "server.mjs")], env: { WORLD_DIR: world } } } }
+  ? { mcpServers: { worlds: { command: process.execPath, args: [join(here, "server.mjs")], env: { WORLD_DIR: world, WORLD_BACKEND: backend } } } }
   : { mcpServers: {} };
 writeFileSync(join(work, "mcp.json"), JSON.stringify(mcp));
 

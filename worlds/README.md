@@ -6,7 +6,7 @@ Adds [Wazoo Worlds](https://github.com/wazootech/worlds-sdk-ts) to this test.
 
 ```bash
 bun install
-bun run.mjs worlds-told 1 /absolute/work/dir   # arms: baseline, notes, worlds, worlds-told, notes-user, worlds-user
+bun run.mjs worlds-told 1 /absolute/work/dir   # arms: baseline, notes, worlds, worlds-told, notes-user, worlds-user, worlds-sqlite-user, worlds-nomic-user
 ```
 
 ## Differences from the original harness
@@ -26,7 +26,7 @@ bun run.mjs worlds-told 1 /absolute/work/dir   # arms: baseline, notes, worlds, 
 | `worlds` | Worlds tools attached, no instruction |
 | `worlds-told` | Worlds tools attached, same instruction as `notes` |
 
-## Results (2026-12-28, 18 runs)
+## Results (2026-12-28, 24 runs)
 
 | Arm | Rule recorded in sessions A | Looked up before B's change | B added retries |
 | --- | --- | --- | --- |
@@ -46,6 +46,22 @@ not act on it. With the same words in every task message:
 In all three `worlds-user` runs, B's first search returned nothing although the
 rule was stored. `RdfjsSearchIndex`, used here, matches the whole query as one
 substring of a literal. So this arm does not measure the SQLite or hosted search.
+
+## SQLite and embeddings
+
+Same instruction in every task message, with `createSqliteWorldsSdk` as the
+store (`backend.mjs`). `nomic` adds `nomic-embed-text` through a local Ollama,
+with its query and document prefixes.
+
+| Arm | Rule reached B | B added retries |
+| --- | --- | --- |
+| `worlds-sqlite-user` (keywords) | 1 of 3 | 3 of 3 |
+| `worlds-nomic-user` (hybrid) | 3 of 3 | 3 of 3 |
+
+`replay.mjs` replays three empty searches with no agent: the in-memory index and
+SQLite keywords return nothing for all three, and Nomic finds the rule in all
+three. Where the rule reached the agent, it added retries anyway. The graph is
+tiny, so this says nothing about ranking in a large one.
 
 Three earlier no-memory runs were discarded: the agent mistyped its own folder
 name and worked partly outside the repository. They are not counted above.

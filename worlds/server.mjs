@@ -5,25 +5,20 @@ import { join } from "node:path";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
-import { MemoryStore, WazooSparqlEngine } from "@wazootech/sparql-engine";
 import { createTools } from "@wazootech/tools";
-import { WorldsSdk } from "@wazootech/worlds-sdk";
-import { RdfjsQuadStore, RdfjsSearchIndex } from "@wazootech/worlds-sdk/rdfjs";
 import { asSchema } from "ai";
+import { embedding, openWorld } from "./backend.mjs";
 
 const dir = process.env.WORLD_DIR;
 mkdirSync(dir, { recursive: true });
 const imports = join(dir, "imports.jsonl");
-const store = new MemoryStore();
-const client = new WorldsSdk({
-  quadStore: new RdfjsQuadStore({ store }),
-  searchIndex: new RdfjsSearchIndex(store),
-  sparqlEngine: new WazooSparqlEngine({ store }),
-});
+const backend = process.env.WORLD_BACKEND ?? "memory";
+const client = await openWorld(backend, dir);
 const all = createTools({ client });
 const tools = { searchWorld: all.searchWorld, executeSparql: all.executeSparql, importRdf: all.importRdf };
 
-if (existsSync(imports)) {
+// SQLite keeps its own file; only the in-memory world needs a replay.
+if (backend === "memory" && existsSync(imports)) {
   for (const line of readFileSync(imports, "utf8").split("\n").filter(Boolean)) {
     await tools.importRdf.execute(JSON.parse(line), { toolCallId: "replay", messages: [] });
   }
@@ -39,6 +34,7 @@ server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
   const input = params.arguments ?? {};
   let text, isError = false;
   try {
+    embedding.querying = params.name === "searchWorld";
     const out = await tools[params.name].execute(input, { toolCallId: "mcp", messages: [] });
     text = JSON.stringify(out) ?? "ok";
     if (params.name === "importRdf") appendFileSync(imports, JSON.stringify(input) + "\n");
