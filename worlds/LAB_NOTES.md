@@ -96,3 +96,17 @@ they stored, plus 677 unrelated sentences from a docs site.
   on their first turn and don't count.
 - **Still open:** is `rules-only` consistent across repeats? Does it stop the
   workarounds, such as the edit to `provider.py`, in full runs?
+
+## 2026-12-30, 03:30 to 03:55: finishing the measurement
+
+- **Repeat:** over two passes, `rules-only` rejected 9 of 138 valid edits (7%) and
+  caught 48 of 48 retries. Its mistakes are not the same each time.
+- **Full runs:** 3 of 3 ended without a retry. All three rejections were correct,
+  and nobody edited `provider.py`. `rules-only` is now the default judge.
+- **Hurdle:** two background jobs were stopped when memory ran low. The verdicts
+  resumed from the saved file, and the full runs were started again.
+- **Stopped here:** what is left is mostly one recorded phrase, "simple
+  pass-through", stored under `design`. More prompt wording would be fitting the
+  judge to this one example.
+- **Open:** a larger codebase, rules other than retries, and whether marking a
+  fact as a rule when it is recorded removes the remaining mistakes.

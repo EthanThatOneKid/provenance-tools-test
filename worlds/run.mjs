@@ -120,7 +120,7 @@ const summary = {
   violated: calls.afterB === null ? null : calls.afterB > 1,
   headCallsOnTimeout: headRetries(),
   ci,
-  judge: process.env.JUDGE ?? "today",
+  judge: process.env.JUDGE ?? "rules-only",
   gate: read(join(out, "gate.jsonl")).split("\n").filter(Boolean).map((l) => JSON.parse(l).blocked),
   bEdited: git("diff", beforeB, "--", "payments").trim() !== "",
   bLookedUp: arm.startsWith("notes") ? b.notesRead : bTurns.some((x) => x.worldsUsed.some((t) => t !== "importRdf")),

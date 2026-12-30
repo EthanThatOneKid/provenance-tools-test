@@ -34,7 +34,7 @@ export function judgeCall(rules, diff, { system, question }) {
 }
 
 export function judge(rules, diff, cwd) {
-  const { args, env, input } = judgeCall(rules, diff, QUESTIONS[process.env.JUDGE ?? "today"]);
+  const { args, env, input } = judgeCall(rules, diff, QUESTIONS[process.env.JUDGE ?? "rules-only"]);
   const r = spawnSync("claude", args, { cwd, env, input, encoding: "utf8", timeout: 180_000 });
   const verdict = (r.stdout ?? "").trim();
   if (r.status !== 0 || !/\b(ALLOW|BLOCK)\b/.test(verdict)) throw new Error(`judge failed: ${r.stderr || verdict}`);

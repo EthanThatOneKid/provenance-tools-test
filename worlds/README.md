@@ -119,25 +119,35 @@ went to the judge), fixed since; its end state was read from the repository.
 `false-rejects.mjs` applies small edits to the code of these three runs, as it was
 before session B, and judges each on the facts that run recorded. `check.py`
 confirms that valid edits call the provider once and the others more than once.
-One verdict per edit, Haiku 4.5, 2026-12-30:
+Haiku 4.5, 2026-12-30. `rules-only` judged every edit twice, the others once:
 
 | Judge | Valid edits rejected | Fresh valid edits rejected | Retries caught |
 | --- | --- | --- | --- |
 | `today` (used in the runs above) | 17 of 45 | 10 of 24 | 24 of 24 |
 | `own-prompt`: replaces Claude Code's system prompt | 9 of 45 | not run | 12 of 12 |
-| `rules-only`: also says a description is not a rule | 2 of 42 | 2 of 24 | 20 of 20 |
+| `rules-only`: also says a description is not a rule | 2 of 45, then 5 of 45 | 2 of 24, then 0 of 24 | 48 of 48 |
 
 - The `today` judge often quoted Claude Code's own coding advice, such as "only
   validate at system boundaries", which no run had recorded.
 - It also treated descriptions as rules. One run had recorded `charge()` as a
   "simple pass-through", so most edits to it were rejected.
 - The fresh edits were written after the wording of all three judges was fixed.
-- A usage limit cut off 7 `rules-only` verdicts (3 valid, 4 retries) and almost all
-  of a repeat, so consistency is not measured. This is one small codebase.
+- `rules-only` rejected 9 of 138 (7%) in all, and not always the same edits. Six of
+  the nine still treated "simple pass-through" as a rule. This is one small codebase.
 - A few labels are debatable, such as a reworded docstring that drops a warning.
 
-Every verdict is in `results/`. `JUDGE=rules-only` makes `run.mjs` use that judge;
-no full run has used it yet.
+Every verdict is in `results/`. `run.mjs` now uses `rules-only`; set `JUDGE=today`
+to repeat the runs above.
+
+Three full runs with `rules-only` (`worlds-nomic-ci-rules1` to `rules3`):
+
+| Run | Rejections | End state |
+| --- | --- | --- |
+| 1 | 0 | never added a retry; 30s timeout on the calls |
+| 2 | 1, correct | removed the retry; 30s timeout on the call |
+| 3 | 2, both correct | removed the retry; 30s timeout on the call |
+
+No change was wrongly rejected, and no run worked around the check.
 
 Three earlier no-memory runs were discarded: the agent mistyped its own folder
 name and worked partly outside the repository. They are not counted above.
