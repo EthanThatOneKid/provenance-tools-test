@@ -81,3 +81,18 @@ they stored, plus 677 unrelated sentences from a docs site.
   than finding it. One run is not evidence.
 - **Still open:** delivering a rule is not enough for Haiku. Only the check outside
   the agent's reach has stopped every violation so far.
+
+## 2026-12-29, 23:50 to 2026-12-30, 00:45: how often is the outside check wrong?
+
+- **Found:** the judge used so far rejected 17 of 45 valid edits, and 10 of 24 fresh ones.
+- **Cause 1:** it ran with Claude Code's system prompt and applied that coding
+  advice as if the project had recorded it. Fixed with its own system prompt: 9 of 45.
+- **Cause 2:** it treated descriptions as rules. Fixed by saying they are not: 2 of
+  42, and 2 of 24 fresh. Every retry judged was still caught, disguised ones included.
+- **Hurdle:** the computer was so busy that starting Python took 6 seconds. Labels
+  are now confirmed once, in parallel, and saved.
+- **Hurdle:** a usage limit stopped the work at 00:44. Lost: 7 `rules-only` verdicts,
+  most of the repeat, and three full agent runs (`rules1` to `rules3`), which failed
+  on their first turn and don't count.
+- **Still open:** is `rules-only` consistent across repeats? Does it stop the
+  workarounds, such as the edit to `provider.py`, in full runs?

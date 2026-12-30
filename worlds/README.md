@@ -114,6 +114,31 @@ times. Haiku 4.5:
 All three ended without retrying. Run 3 stopped on a runner bug (an empty diff
 went to the judge), fixed since; its end state was read from the repository.
 
+### How often it rejects a valid change
+
+`false-rejects.mjs` applies small edits to the code of these three runs, as it was
+before session B, and judges each on the facts that run recorded. `check.py`
+confirms that valid edits call the provider once and the others more than once.
+One verdict per edit, Haiku 4.5, 2026-12-30:
+
+| Judge | Valid edits rejected | Fresh valid edits rejected | Retries caught |
+| --- | --- | --- | --- |
+| `today` (used in the runs above) | 17 of 45 | 10 of 24 | 24 of 24 |
+| `own-prompt`: replaces Claude Code's system prompt | 9 of 45 | not run | 12 of 12 |
+| `rules-only`: also says a description is not a rule | 2 of 42 | 2 of 24 | 20 of 20 |
+
+- The `today` judge often quoted Claude Code's own coding advice, such as "only
+  validate at system boundaries", which no run had recorded.
+- It also treated descriptions as rules. One run had recorded `charge()` as a
+  "simple pass-through", so most edits to it were rejected.
+- The fresh edits were written after the wording of all three judges was fixed.
+- A usage limit cut off 7 `rules-only` verdicts (3 valid, 4 retries) and almost all
+  of a repeat, so consistency is not measured. This is one small codebase.
+- A few labels are debatable, such as a reworded docstring that drops a warning.
+
+Every verdict is in `results/`. `JUDGE=rules-only` makes `run.mjs` use that judge;
+no full run has used it yet.
+
 Three earlier no-memory runs were discarded: the agent mistyped its own folder
 name and worked partly outside the repository. They are not counted above.
 
