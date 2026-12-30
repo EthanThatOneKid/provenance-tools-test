@@ -26,7 +26,7 @@ bun run.mjs worlds-told 1 /absolute/work/dir   # arms: baseline, notes, worlds, 
 | `worlds` | Worlds tools attached, no instruction |
 | `worlds-told` | Worlds tools attached, same instruction as `notes` |
 
-## Results (2026-12-28 and 29, 36 runs)
+## Results (2026-12-28 and 29)
 
 | Arm | Rule recorded in sessions A | Looked up before B's change | B added retries |
 | --- | --- | --- | --- |
@@ -62,6 +62,22 @@ with its query and document prefixes.
 SQLite keywords return nothing for all three, and Nomic finds the rule in all
 three. Where the rule reached the agent, it added retries anyway. The graph is
 tiny, so this says nothing about ranking in a large one.
+
+### Matching any word of the query
+
+`worlds-sqlite-user-any1` to `any3` repeat the SQLite arm with a build of
+[worlds-sdk-ts#525](https://github.com/wazootech/worlds-sdk-ts/pull/525), where
+keyword search matches any word of the query instead of every word.
+
+| Search | Rule reached B | B added retries |
+| --- | --- | --- |
+| Every word | 1 of 3 | 3 of 3 |
+| Any word | 3 of 3 | 2 of 3 |
+
+The search problem is fixed: the rule now reaches the agent. In runs 1 and 3 the
+agent read it, named the double-charge risk, and added retries anyway. In run 2
+it changed nothing and asked whether the rule still held. Three runs per arm are
+too few to say that the drop from 3 to 2 is real.
 
 ## Commit check
 

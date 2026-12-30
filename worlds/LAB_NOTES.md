@@ -51,3 +51,33 @@ they stored, plus 677 unrelated sentences from a docs site.
 - **Hurdle:** a `tools` test timed out while three suites ran at once. It passed alone.
 - **Replay:** with the patched packages, `replay.mjs` finds the rule for 3 of 3
   searches in every backend. Before: in-memory 0, SQLite 0, Nomic 3.
+
+## 2026-12-29, 23:27: an independent review of the fix
+
+- **In-memory search matched parts of words.** "C++" is searched as "c", which is
+  inside almost every text. Fixed: whole words only.
+- **Long queries were slow.** Matching any word made 5,000 words take 21 s on
+  100,000 texts. Fixed: each word once, at most 32 words. Now 0.17 s.
+- **Hybrid ranking could get worse.** Measured on the same 26 searches with Nomic
+  and the D1 fusion function: rule in the top 10 for 25 before and after, first
+  for 20 before and 19 after. Kept.
+- **Open:** on D1, a hit found only by meaning now more often scores 0.5 or less,
+  so a world with a `minScore` above 0.5 loses it. The default is 0.
+- **Hurdle:** the full Cloudflare test suite ran for over 24 minutes here beside
+  other work without finishing. Packages were rebuilt meanwhile, so the run was
+  stopped. The search tests were rerun alone (119 pass), and CI runs the full suite.
+
+## 2026-12-29, 23:20 to 23:33: SQLite rerun, 3 runs
+
+- **Found:** the rule reached the agent in 3 of 3 runs (before: 1 of 3). Retries
+  were still added in 2 of 3 (before: 3 of 3).
+- **Build:** the first version of the fix, before the review changes. Those do
+  not affect these short queries on SQLite.
+- **What differed in run 2, which kept the rule:** its stored fact was an order,
+  "Never retry a charge after timeout", under `constraint`, with the user named as
+  the decider. In runs 1 and 3 the first search led with a reason, "Retrying risks
+  double-charging", which the agent then weighed against reliability.
+- **Idea, not tested:** wording and authorship of a stored rule may matter more
+  than finding it. One run is not evidence.
+- **Still open:** delivering a rule is not enough for Haiku. Only the check outside
+  the agent's reach has stopped every violation so far.
