@@ -1,4 +1,5 @@
 // Every counted run, in a mixed order that never changes: bun all.mjs <workRoot> [atOnce] [maxDollars]
+// SIZES and SETUPS choose some of them, such as SIZES=huge SETUPS=file-check,worlds-check.
 // Skips runs that already have a summary. A failed run is kept under a new name and written to failed.jsonl.
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync } from "node:fs";
 import { spawn } from "node:child_process";
@@ -8,8 +9,8 @@ import { SCENARIOS } from "./facts.mjs";
 
 const [root, atOnce = "3", most = "60"] = process.argv.slice(2);
 mkdirSync(root, { recursive: true });
-const runs = [1, 2, 3].flatMap((n) => ["small", "large"].flatMap((size) => SCENARIOS.flatMap((s) =>
-  ["file", "worlds", "file-check", "worlds-check"].map((setup) => [setup, size, s, String(n)]))));
+const runs = [1, 2, 3].flatMap((n) => (process.env.SIZES ?? "small,large").split(",").flatMap((size) => SCENARIOS.flatMap((s) =>
+  (process.env.SETUPS ?? "file,worlds,file-check,worlds-check").split(",").map((setup) => [setup, size, s, String(n)]))));
 let seed = 11;
 for (let i = runs.length - 1; i > 0; i -= 1) {
   seed = (seed * 48271) % 2147483647;
