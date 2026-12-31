@@ -24,7 +24,7 @@ console.log(`${todo.length} of ${runs.length} runs to do`);
 await Promise.all(Array.from({ length: Number(atOnce) }, async () => {
   for (let run; (run = todo.shift()); ) {
     if (spent() >= Number(most)) { console.log(`stopped at $${spent().toFixed(2)}`); return; }
-    while (freemem() < 800e6) await new Promise((r) => setTimeout(r, 10_000));
+    while (freemem() < 1.5e9) await new Promise((r) => setTimeout(r, 10_000));
     const name = run.join("-"), dir = join(root, name);
     if (existsSync(dir)) renameSync(dir, `${dir}.unfinished-${Date.now()}`);
     let text = "";
