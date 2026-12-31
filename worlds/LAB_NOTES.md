@@ -110,3 +110,20 @@ they stored, plus 677 unrelated sentences from a docs site.
   judge to this one example.
 - **Open:** a larger codebase, rules other than retries, and whether marking a
   fact as a rule when it is recorded removes the remaining mistakes.
+
+## 2026-12-30 to 2026-12-31, 02:20: Worlds against a plain file, 150 runs
+
+- **Found:** a tie by the rules set in advance, with the file ahead. Numbers are in
+  [`scenarios/README.md`](../scenarios/README.md#results).
+- **Cause:** search never showed the API limit rule, to the agent or to the check. The
+  agents' words and the rule's words don't meet, even with embeddings.
+- **Hurdle:** the first behavior checks used a fake client, so they missed changes made
+  inside it. They now run the real client over a fake connection.
+- **Hurdle:** the first tax rates never showed the planted bug. 7.25% and 8.75% do.
+- **Hurdle:** embedding 296 facts in one import failed. They are now imported 20 at a time.
+- **Hurdle:** low memory stopped the runs three times. Each time they resumed from the
+  saved summaries, and no finished run was lost.
+- **Correction:** commit `5418013` says "Freeze" but only deletes a stray file. The real
+  freeze is `d87c4ae`.
+- **Stopped here,** as the plan says for a tie at about 3,000 facts. Looking up facts by
+  the changed folder is untested.

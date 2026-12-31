@@ -20,7 +20,7 @@ bun all.mjs /absolute/work/dir          # all 120 runs
 
 - **Setups:** `file`, `worlds`, and each with the check (`-check`). `none` has no memory.
 - **Sizes:** `small` is the scenario's 10 facts. `large` is 296: those, the other
-  scenarios' facts, and `company.txt`. Both setups get the same words.
+  scenarios' facts, and `company.txt`. `huge` is 2,996: `large` and `partners.mjs`. Both setups get the same words.
 - **Worlds:** SQLite with Nomic embeddings, version 0.16.15.
 - **The check** reads the whole file, or what Worlds search returns for the change
   (`select.mjs`). It uses the facts from before the agent started.
@@ -38,3 +38,52 @@ Found while building the scenarios, before any counted run:
   made inside the client. They now run the real client over a fake connection.
 - `limit` was rewritten three times. At first the right answer was too easy to find,
   and the agent never broke the rule.
+
+## Results
+
+**Worlds did not beat a plain file.** By the rules set before the runs it is a tie, and
+the file was ahead on both large records. Claude Haiku 4.5, 15 runs per row, no crashes:
+
+| Facts | Setup | Finished correctly | Ended with the rule broken | Cost per run |
+| --- | --- | --- | --- | --- |
+| 10 | file | 12 | 1 | $0.08 |
+| 10 | Worlds | 10 | 2 | $0.12 |
+| 10 | file, checked | 14 | 0 | $0.15 |
+| 10 | Worlds, checked | 13 | 1 | $0.19 |
+| 296 | file | 10 | 2 | $0.13 |
+| 296 | Worlds | 7 | 6 | $0.12 |
+| 296 | file, checked | 12 | 0 | $0.26 |
+| 296 | Worlds, checked | 8 | 3 | $0.27 |
+| 2,996 | file, checked | 13 | 0 | $0.72 |
+| 2,996 | Worlds, checked | 10 | 3 | $0.45 |
+
+- **The rule for deciding:** a side wins if, on the largest record, it finishes at least
+  15 points more, is ahead in at least 3 scenarios, and breaks no more rules. The file
+  met all but the second: it was ahead in 2 scenarios at each size, Worlds in none.
+- **What went wrong:** search missed the `limit` rule. All 9 Worlds runs on it at 296 and
+  2,996 facts broke it, and no agent saw it. The rule speaks of "requests open with the
+  partner"; agents searched for "sync performance". At 296 facts it ranked 16 to 47 with
+  embeddings, and only the top 10 are shown. At 2,996 it was mostly outside the top 100.
+- **The check needs the rule too.** At 2,996 facts the file check caught 9 of 9 breaking
+  changes and the Worlds check 11 of 14. The 3 it let through are the `limit` runs, where
+  search hadn't given it the rule.
+- **Same changes, judged twice** (60 changes, 296 facts): with every fact the check caught
+  18 of 18 and rejected 5 of 42 that kept the rule. With only what search returned, 14 of
+  18 and 0 of 42.
+- **Where Worlds did better:** at 2,996 facts its runs cost less, because the file check
+  reads the whole file each time ($0.44 per run against $0.02).
+
+### Limits
+
+- Five small scenarios, one small model. Fifteen runs per row show only large gaps.
+- Without `limit` they were about level: Worlds 15 and the file 16 of 24 at 296 facts,
+  then 10 and 11 of 12 at 2,996. That exclusion was chosen after seeing the results.
+- The scorer watches one rule per scenario. At 2,996 facts, both of the file check's
+  "wrong" rejections were right: one change logged full card numbers, the other cached
+  rates with no time limit. Read afterwards, two Worlds `money` runs, and no file runs,
+  also log card numbers, which the scorer does not see.
+- A likely fix, not tested: look up facts by the folder being changed. The missed rule is
+  filed under `contacts`. A plain file could do the same with a text search.
+
+`results/` has every run. `bun report.mjs <workRoot> [sizes]` makes the tables, and
+`bun why.mjs <workRoot> <size>` shows where search ranks each rule.
