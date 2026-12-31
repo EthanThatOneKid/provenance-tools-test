@@ -11,16 +11,27 @@ import { createSqliteWorldsSdk } from "@wazootech/worlds-sqlite";
 export const embedding = { querying: false, calls: 0 };
 const nomic = {
   async embed(texts) {
-    embedding.calls += 1;
-    const prefix = embedding.querying ? "search_query: " : "search_document: ";
-    const res = await fetch("http://127.0.0.1:11434/api/embed", {
-      method: "POST",
-      body: JSON.stringify({ model: "nomic-embed-text", input: texts.map((t) => prefix + t) }),
-    });
-    if (!res.ok) throw new Error(`ollama ${res.status}: ${await res.text()}`);
-    return (await res.json()).embeddings;
+    const missing = [...new Set(texts)].filter((t) => embedding.querying || !known.has(t));
+    if (missing.length) {
+      const vectors = await request(missing);
+      if (embedding.querying) return texts.map((t) => vectors[missing.indexOf(t)]);
+      missing.forEach((t, i) => known.set(t, vectors[i]));
+    }
+    return texts.map((t) => known.get(t));
   },
 };
+/** Vectors of stored texts, so that text shared by several worlds is embedded once. */
+const known = new Map();
+async function request(texts) {
+  embedding.calls += 1;
+  const prefix = embedding.querying ? "search_query: " : "search_document: ";
+  const res = await fetch("http://127.0.0.1:11434/api/embed", {
+    method: "POST",
+    body: JSON.stringify({ model: "nomic-embed-text", input: texts.map((t) => prefix + t) }),
+  });
+  if (!res.ok) throw new Error(`ollama ${res.status}: ${await res.text()}`);
+  return (await res.json()).embeddings;
+}
 
 export async function openWorld(kind, dir) {
   if (kind === "memory") {
@@ -37,3 +48,5 @@ export async function openWorld(kind, dir) {
     ...(kind === "nomic" ? { embeddingService: nomic, vectorDimensions: 768 } : { loadVectorExtension: false }),
   });
 }
+
+export { createTools } from "@wazootech/tools";

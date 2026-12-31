@@ -1,0 +1,1 @@
+Exchange rates may be cached for up to 60 seconds, and never longer.

@@ -1,0 +1,1 @@
+Never send a charge again after a timeout.

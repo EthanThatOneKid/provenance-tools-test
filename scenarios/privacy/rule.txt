@@ -1,0 +1,1 @@
+Never write a customer's email address to the logs.

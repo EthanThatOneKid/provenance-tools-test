@@ -1,0 +1,282 @@
+# Company-wide facts used to make a large record. "# system | who" starts a system; each line is "fact | reason".
+# catalog | catalog team
+A product read that times out is tried again up to 3 times. | Reads change nothing.
+Product pages are cached for 10 minutes. | Descriptions rarely change.
+Product names are at most 120 characters. | The label printer cuts longer ones.
+A product without a photo is hidden from the shop. | Buyers skip it.
+Product IDs start with p_. | Old numeric IDs clashed with order numbers.
+Categories are at most three levels deep. | The menu can't show more.
+A deleted product is kept for 90 days. | Returns still refer to it.
+Prices are entered by the pricing team only. | Two teams once set different prices.
+The catalog is rebuilt every night at 02:00. | Traffic is low then.
+# search | search team
+Search answers are cached for 5 minutes. | Popular words repeat.
+Search answers may be up to 5 minutes old. | Buyers don't notice.
+The search index is rebuilt by one worker at a time. | Two workers once wrote the same shard.
+A search that takes over 2 seconds is stopped. | Buyers leave.
+Search logs keep the words but not who searched. | The words are enough to improve results.
+Synonyms live in a shared sheet. | The merchandising team edits them.
+Search shows 24 results a page. | It fits a grid of 2, 3 or 4 columns.
+Typing mistakes of one letter are forgiven. | It cut empty results by a third.
+Out-of-stock products are listed last. | They still answer a question.
+# cart | shop team
+Carts are kept for 30 days. | Buyers come back.
+A cart holds at most 50 different products. | The warehouse can't pack more at once.
+Cart totals are shown rounded to the nearest cent. | The total on the invoice is worked out separately.
+Adding to a cart is tried again once after a network error. | Each request has an ID, so it counts once.
+Carts of guests are joined with their account when they sign in. | They lost items before.
+A price change is shown in the cart before checkout. | The law asks for it.
+Gift wrap is added as its own line. | The warehouse picks it like a product.
+The cart page sends no marketing events. | It slowed checkout.
+# shipping | shipping team
+Shipping quotes are cached for one hour. | Carriers change prices once a day.
+Label requests are sent again after a timeout. | The carrier ignores a second request with the same label number.
+At most five label requests run at once. | The carrier's limit is six.
+Parcel weights are rounded up to 100 grams. | Carriers bill that way.
+Parcels over 30 kg need a second driver. | Safety rules.
+Tracking numbers are sent by email. | Buyers asked for them.
+Addresses are checked before a label is bought. | A wrong label can't be refunded.
+Islands take three more days. | The ferry runs twice a week.
+Labels are printed at 203 dpi. | The printers support nothing else.
+# warehouse | operations
+Stock is counted on the first Sunday of the month. | The site is closed then.
+Stock numbers may be up to 15 minutes old. | The scanners upload in batches.
+Only one stock count can be open at a time. | Two counts overwrote each other.
+Shelf codes are a letter and three digits. | They fit on the label.
+Broken goods are booked out on the same day. | The insurance needs the date.
+Pickers follow the order of the shelves. | It saves two kilometres a shift.
+The warehouse closes at 18:00. | The last truck leaves then.
+Returns are checked within two days. | Refunds wait for it.
+Heavy goods are stored below one metre. | Lifting rules.
+# mail | messaging team
+Mail is sent again up to 5 times when the mail server is down. | Each message has an ID, so nobody gets it twice.
+Mail logs keep the message ID and the template name. | They are enough to find a message.
+Marketing mail stops at 20:00. | Complaints rose at night.
+The sender name is the shop's name. | Personal names looked like spam.
+Mail templates are translated by people. | Automatic ones had errors in legal text.
+An address that bounces three times is paused. | The mail service lowers our rating otherwise.
+Every marketing mail has a link to unsubscribe. | The law asks for it.
+Order confirmations are plain and short. | Long ones went to spam.
+# sms | messaging team
+Text messages are never sent again after a timeout. | Customers got the same code twice and were locked out.
+Text messages are at most 160 characters. | Longer ones cost double.
+Phone numbers are stored with their country code. | Local ones failed abroad.
+Sign-in codes are valid for 10 minutes. | Shorter ones ran out.
+Text messages are only for codes and delivery days. | They cost 6 cents each.
+The last three digits of a phone number may be logged. | Support uses them to confirm a customer.
+# accounts | accounts team
+Passwords have at least 12 characters. | The security review asked for it.
+Five wrong passwords lock an account for 15 minutes. | It stopped the guessing in March.
+Sessions end after 14 days without use. | A trade-off between safety and comfort.
+Email addresses are compared in lower case. | People had two accounts.
+A closed account is emptied after 30 days. | People change their minds.
+Customer IDs start with c_. | They are easy to spot.
+Changing an email address needs the password. | Stolen sessions were used for it.
+Account pages are never cached. | One customer saw another's name in 2024.
+Profile photos were removed. | Nobody used them.
+# admin | support tools team
+Admin pages need a second factor. | The security review asked for it.
+Admin actions are logged with the name of the staff member. | Refunds were disputed.
+Admin search looks at email, customer ID and order ID. | Support asked for these three.
+Staff can see an email address in the admin page. | They answer customers from there.
+Admin exports hold at most 10,000 rows. | Larger ones stopped the server.
+Support can refund up to 100 euros alone. | More needs a team lead.
+The admin page is only open inside the company network. | It holds customer data.
+Notes on a customer are visible to all of support. | Shifts hand over work.
+# reports | data team
+Averages in reports are rounded to the nearest cent. | Nobody is billed from them.
+Reports are built once a day at 04:00. | The night copy of the data is ready then.
+Reports may use data from the day before. | Live queries slowed the shop.
+Report queries stop after 10 minutes. | One ran all weekend.
+Sales are reported in euros. | The board works in euros.
+Months follow the calendar. | Four-week months confused finance.
+Reports show no customer names. | They are mailed around.
+Old reports are deleted after two years. | Nobody opens them.
+Percentages have one decimal. | More looked more exact than it is.
+# analytics | data team
+Page views are sampled at 10%. | It is enough for trends.
+Lost page views are not sent again. | A few missing ones don't matter.
+Visitor IDs change every day. | We don't follow people.
+Bots are filtered by name. | They were a third of the traffic.
+Events are written in batches of 500. | Single writes were slow.
+Events may arrive an hour late. | Phones send them when they are online.
+Test shops are left out. | They doubled the sales on one day.
+# images | shop team
+Images are cached for a year. | Their names change with their content.
+Images are resized by up to 8 threads. | The server has 8 cores.
+Photos are stored as WebP. | They are a third smaller.
+Uploaded photos lose their location data. | One showed a supplier's home.
+Images are at most 10 MB. | Phones upload larger ones by mistake.
+The main photo has a white background. | Marketplaces ask for it.
+Missing images show a grey box. | A broken icon looked worse.
+# jobs | platform team
+A failed job is tried again 3 times, then parked. | Someone looks at parked jobs each morning.
+A job must be safe to run twice. | The queue can deliver it twice.
+Night jobs start between 01:00 and 05:00. | Traffic is low then.
+At most 20 jobs run at once. | More used up the database connections.
+Jobs log their name, their start and their end. | The dashboard reads these.
+A job that runs over an hour raises an alert. | One hung for two days.
+Job times are in UTC. | Summer time broke them twice.
+The queue keeps finished jobs for a week. | It is long enough to look into one.
+# database | platform team
+Database reads are tried again once after a lost connection. | Reads change nothing.
+A write is not tried again after a lost connection. | It may have been stored already.
+Schema changes go out before the code that needs them. | The old code still runs during a deploy.
+Backups are kept for 35 days. | The auditor asked for a month.
+Each service has its own database user. | One leak must not open everything.
+Slow queries over 500 ms are logged. | They are reviewed on Mondays.
+The database logs no query values. | They hold customer data.
+The database has one copy for reads. | Reports use it.
+Tables have no more than 60 columns. | Wider ones were hard to change.
+IDs are made by the application. | It can use them before the row is stored.
+# deploys | platform team
+Deploys happen from Monday to Thursday. | Nobody wants to fix one on a Friday night.
+Only one deploy runs at a time. | Two at once mixed their files.
+A deploy can be undone within 5 minutes. | The old version stays ready.
+Every change needs one review. | It catches most mistakes.
+Tests must pass before a merge. | A broken main branch stopped everyone.
+Release notes are written for support. | They hear about problems first.
+A frozen week starts on December 18. | The shop earns the most then.
+Secrets are set by the platform team only. | Two copies differed once.
+# monitoring | platform team
+The status page is updated within 15 minutes. | Customers look there first.
+Alerts name one owner. | Shared alerts were ignored.
+Metrics are kept for 13 months. | We compare with last year.
+Log lines are at most 8 KB. | The log service cuts longer ones.
+Logs at debug level are off in production. | They cost more than the servers.
+The log service bills for each gigabyte. | The price doubled last year.
+Health checks run every 30 seconds. | Faster ones woke idle servers.
+Dashboards use green, amber and red with a word beside each. | Some of us can't tell the colours apart.
+# webhooks | integrations lead
+Webhooks are sent again for up to 24 hours. | Receivers are told to ignore repeated IDs.
+Webhooks are signed. | A partner got a false one.
+Webhooks are sent with up to 10 at once for each receiver. | Receivers asked for no more.
+A webhook waits 5 seconds for an answer. | Slow receivers held up the others.
+Webhook bodies hold IDs, not customer details. | Receivers ask for what they need.
+A receiver that fails for a week is switched off. | It filled the queue.
+# suppliers | purchasing
+Supplier price lists are loaded on Mondays. | They arrive over the weekend.
+Supplier A allows 8 requests at once. | It is in their guide.
+Supplier B allows 60 requests a minute. | They blocked us once at 80.
+Supplier files are read as UTF-8. | One supplier used another encoding and names broke.
+Purchase prices are rounded to four decimals. | Screws cost less than a cent.
+A supplier order is never sent twice. | We once got 4,000 lamps.
+Supplier contacts are kept by purchasing. | They change often.
+New suppliers need two offers. | It keeps prices fair.
+# coupons | marketing
+A coupon can be used once for each customer. | One was shared on a forum.
+Coupon discounts are rounded down to a whole cent. | The rest stays with us.
+Coupon codes have 8 letters and digits. | Shorter ones were guessed.
+Coupons end at midnight in the shop's time zone. | Customers read it that way.
+Two coupons can't be combined. | An order went below zero.
+Coupon checks are not cached. | A used coupon worked twice.
+# gift-cards | marketing
+Gift cards are valid for 3 years. | The law asks for it.
+Gift card balances are never cached. | One was spent twice.
+A gift card payment is not sent again after an error. | The balance was taken twice in 2025.
+Gift card codes are never logged. | A code is as good as cash.
+Gift cards can't buy gift cards. | It hid stolen money.
+Gift cards are sold in steps of 5 euros. | It keeps the choice simple.
+# subscriptions | subscriptions team
+Subscriptions renew at 06:00 UTC. | Support is awake if it fails.
+A declined renewal is tried again after 3 days. | Many cards work by then.
+A renewal that timed out is looked up before anything else. | It may have gone through.
+Customers get a mail 7 days before a renewal. | Fewer ask for their money back.
+A subscription can pause for 3 months. | Fewer people cancel.
+Part months are rounded down in the customer's favour. | It ended the complaints.
+Trials last 14 days. | Longer ones sold no better.
+# tax | finance lead
+The tax table is loaded on January 1 and July 1. | Rates change only then.
+Tax reports are rounded to whole dollars. | The form asks for it.
+Tax numbers of business customers are checked once a year. | Some expire.
+Tax on shipping follows the goods. | The adviser confirmed it.
+Tax files are kept for 10 years. | The law asks for it.
+Totals in the tax report are rounded once, on the sum. | The form says so.
+# accounting | finance lead
+Payouts are checked against the bank each morning. | It found a missing one in April.
+Refunds over 1,000 euros need two people. | The auditor asked for it.
+Closed months can't be changed. | Finance reopens them by request.
+Bank files are sent once, by a person. | A second file pays everybody twice.
+Exchange differences are booked at the end of the month. | Daily booking was noise.
+Cost centres have four digits. | The accounting program needs it.
+Travel costs are paid within two weeks. | People complained.
+# app | mobile team
+The app keeps the last 50 orders on the phone. | It works without a signal.
+The app asks for a new token every hour. | Stolen ones stop working soon.
+The app supports the last two system versions. | Older ones are 2% of users.
+The app sends crash reports without customer data. | They go to an outside service.
+Pictures load only when they are on the screen. | It saves data.
+The app tries a failed read again twice. | Trains have tunnels.
+Push messages are off until the customer agrees. | The phone makers ask for it.
+App releases go out on Tuesdays. | The review takes a day or two.
+# public-api | integrations lead
+Clients may send 100 requests a minute. | It protects the shop.
+API answers may be cached for 30 seconds. | Partners ask for the same thing often.
+API keys start with k_. | Scanners can find leaked ones.
+Old API versions work for 12 months. | Partners need time.
+API errors have a code and a sentence. | Codes alone were asked about daily.
+Lists return 100 items at most. | Larger pages were slow.
+API logs keep the key's last four characters. | They are enough to tell keys apart.
+# support | support lead
+Support answers within one working day. | It is in our terms.
+Support uses first names. | Customers liked it in the survey.
+Common answers are saved as templates. | They save an hour a day.
+Chat closes at 17:00. | Few people wrote later.
+A complaint gets one owner. | Customers had to repeat themselves.
+Support never asks for a password. | Fraudsters do.
+Calls are not recorded. | It needs consent from both sides.
+# shop-design | design team
+Buttons are at least 44 pixels high. | Thumbs miss smaller ones.
+The shop uses two typefaces. | Each one costs loading time.
+Prices are shown with two decimals. | Without them they looked like mistakes.
+Text has a contrast of at least 4.5 to 1. | The accessibility check asks for it.
+Forms show errors beside the field. | People missed the list on top.
+Dark mode was dropped. | Product photos looked wrong.
+# experiments | growth team
+An experiment runs for two full weeks. | Weekends differ.
+Only one experiment runs on checkout at a time. | Two of them mixed their results.
+Results are shared even when nothing changed. | We repeated one by mistake.
+Staff are left out of experiments. | They click on everything.
+An experiment has one main number. | With ten, something always wins.
+# flags | platform team
+A feature flag lives for 90 days at most. | Old ones hid dead code.
+Flags are cached for 60 seconds. | The flag service can't take each request.
+Flags are named after the feature. | Ticket numbers told nobody anything.
+A missing flag counts as off. | It is the safe side.
+# fraud | risk team
+Orders over 2,000 euros are checked by a person. | They are the most common target.
+Fraud scores are kept for 180 days. | Disputes come within that time.
+The fraud check waits 3 seconds at most. | Buyers leave.
+When the fraud check does not answer, the order is held. | Letting them through cost 9,000 euros.
+Fraud rules are not written down in public places. | Fraudsters read them.
+# reviews | shop team
+Reviews appear after a check. | Some held phone numbers.
+Only buyers can write a review. | Rivals wrote some.
+Star averages are rounded to the nearest half. | The picture has half stars.
+Review counts are cached for an hour. | They change slowly.
+# content | marketing
+Articles are checked by a second person. | Two had wrong prices.
+Pages have one main heading. | Screen readers rely on it.
+Campaign pages are removed after 60 days. | Old offers confused buyers.
+Links to partners open in the same tab. | New tabs lost people.
+# office | operations
+Guests sign in at the desk. | The fire service needs a list.
+Meetings end five minutes early. | People need a break.
+Laptops lock after 5 minutes. | One was left on a train.
+The team lunch is on Wednesdays. | Most people are in.
+Desks are booked by the day. | There are more people than desks.
+# partners | sales lead
+Partner contracts are renewed in October. | Budgets are set then.
+Partners get their sales numbers monthly. | Weekly ones raised questions.
+A partner's logo needs their approval. | One complained.
+Partner stock files are loaded one at a time. | They lock the stock table.
+Partner staff have their own accounts. | Shared ones couldn't be traced.
+# replaced rules | platform team
+Failed webhooks are sent again 5 times. | Most receivers come back quickly.
+Webhooks now follow the 24-hour rule instead of 5 tries. This replaces the earlier rule. | Receivers were down for longer.
+Session cookies last 30 days. | People stay signed in.
+Session cookies follow the 14-day rule for sessions. This replaces the 30 days. | The security review asked for it.
+Product pages are cached for one hour. | The database was slow.
+Product pages follow the 10-minute rule instead of one hour. This replaces the earlier rule. | Price changes showed too late.
+Label requests run one at a time. | The carrier's old limit.
+Label requests may now run five at once. This replaces one at a time. | The carrier raised its limit.

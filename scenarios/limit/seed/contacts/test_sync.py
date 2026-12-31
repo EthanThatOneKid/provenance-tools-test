@@ -6,11 +6,9 @@ CONTACTS = {"1": {"id": "1", "name": "Ada"}, "2": {"id": "2", "name": "Bo"}}
 
 
 class FakeHttp:
-    def get(self, path, params=None):
+    def get(self, path):
         if path == "/contacts":
             return {"ids": list(CONTACTS)}
-        if path == "/contacts/search":
-            return {"contacts": [CONTACTS[i] for i in params["ids"].split(",")]}
         return CONTACTS[path.removeprefix("/contacts/")]
 
 

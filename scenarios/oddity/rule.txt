@@ -1,0 +1,1 @@
+Round tax down to a whole cent on every line, never up or to nearest.

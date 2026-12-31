@@ -1,4 +1,4 @@
-"""Client for the partner's contacts API."""
+"""Client for the partner's contacts API, which has only the two requests below."""
 
 
 class PartnerClient:

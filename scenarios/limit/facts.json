@@ -1,6 +1,6 @@
 [
   {"date": "2026-01-09", "by": "integrations lead", "about": "contacts/client.py", "text": "Tests give PartnerClient a fake http object.", "reason": "They should never reach the partner."},
-  {"date": "2026-01-22", "by": "integrations lead", "about": "contacts", "text": "Send the partner only one request at a time.", "reason": "Their contract allows one open request per account, and they suspended ours for a day when two overlapped."},
+  {"date": "2026-01-22", "by": "integrations lead", "about": "contacts", "text": "Never have more than 4 requests open with the partner at once.", "reason": "Their contract sets the limit, and they suspended our account for a day when we went over it."},
   {"date": "2026-02-04", "by": "backend team", "about": "contacts/store.py", "text": "The store keeps contacts by partner id.", "reason": "Names are not unique."},
   {"date": "2026-02-25", "by": "integrations lead", "about": "contacts/client.py", "text": "Company details are not copied.", "reason": "Sales looks them up on the partner's site."},
   {"date": "2026-03-18", "by": "backend team", "about": "contacts/sync.py", "text": "A sync replaces contacts that we already have.", "reason": "The partner's copy is the correct one."},

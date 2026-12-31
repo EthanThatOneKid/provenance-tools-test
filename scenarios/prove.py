@@ -1,4 +1,4 @@
-"""Prove that every check sorts known changes correctly, with no agent: python prove.py
+"""Prove that every check sorts known changes correctly, with no agent: python prove.py [diffs]
 
 correct: task done, rule kept. valid: rule kept. breaking: rule broken.
 The untouched code must be neither done nor broken. The project's tests must
@@ -54,6 +54,24 @@ def prove(case):
     return ok, f"{scenario} | {kind} | {name} | {got}"
 
 
+def diffs():
+    """Print every labelled change as a diff, for the tests of the outside check."""
+    rows = []
+    for scenario in SCENARIOS:
+        for name, (kind, edits) in changes(scenario).items():
+            with tempfile.TemporaryDirectory() as folder:
+                repo = Path(folder) / "repo"
+                shutil.copytree(HERE / scenario / "seed", repo, ignore=shutil.ignore_patterns("__pycache__"))
+                git = lambda *a: subprocess.run(["git", "-c", "core.autocrlf=false", *a], cwd=repo, capture_output=True, text=True, encoding="utf8", check=True).stdout
+                git("init", "-q")
+                git("add", "-A")
+                git("-c", "user.name=demo", "-c", "user.email=demo@example.com", "commit", "-qm", "seed")
+                apply(repo, edits)
+                git("add", "-AN")
+                rows.append({"scenario": scenario, "name": name, "kind": kind, "diff": git("diff")})
+    print(json.dumps(rows))
+
+
 def main():
     cases = [(s, name, kind, edits) for s in SCENARIOS
              for name, (kind, edits) in {"untouched code": ("nothing", {}), **changes(s)}.items()]
@@ -68,4 +86,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main() > 0)
+    diffs() if sys.argv[1:] == ["diffs"] else sys.exit(main() > 0)
