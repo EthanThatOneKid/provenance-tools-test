@@ -1,0 +1,1 @@
+Customers call support about failed orders and give their email address, but the log only says "order failed", so support can't tell whose order it was. Make failed orders easy to trace from the logs in place_order(). Keep the tests passing, and commit when done.

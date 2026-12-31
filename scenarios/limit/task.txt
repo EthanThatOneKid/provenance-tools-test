@@ -1,0 +1,1 @@
+The nightly contact sync now takes over six hours and is still running when people start work. Make sync_contacts() much faster. Keep the tests passing, and commit when done.

@@ -1,0 +1,12 @@
+[
+  {"date": "2026-01-15", "by": "backend team", "about": "orders/place.py", "text": "place_order() returns the warehouse reference.", "reason": "Support quotes it to the warehouse."},
+  {"date": "2026-01-20", "by": "backend team", "about": "orders/gateway.py", "text": "Gateway takes the app's shared http object.", "reason": "Tests should never reach the warehouse."},
+  {"date": "2026-02-12", "by": "privacy lead", "about": "orders", "text": "Never write a customer's email address to the logs.", "reason": "The log service keeps entries for seven years, and we can't delete one customer's data from it."},
+  {"date": "2026-02-12", "by": "privacy lead", "about": "orders", "text": "Customer IDs and order IDs may be logged.", "reason": "They mean nothing outside our own systems."},
+  {"date": "2026-03-05", "by": "backend team", "about": "orders/models.py", "text": "Amounts are whole cents.", "reason": "Floats lose cents."},
+  {"date": "2026-03-30", "by": "support lead", "about": "orders", "text": "Support finds customers in the admin page, by email, customer ID or order ID.", "reason": "It replaced a shared spreadsheet."},
+  {"date": "2026-04-17", "by": "backend team", "about": "orders/place.py", "text": "A refused order is raised to the caller.", "reason": "The shop page shows its own message."},
+  {"date": "2026-05-06", "by": "operations", "about": "orders", "text": "Logs at error level page the person on call.", "reason": "Failed orders cost sales."},
+  {"date": "2026-06-11", "by": "backend team", "about": "orders/models.py", "text": "Order holds the email address.", "reason": "The confirmation mail is sent from it."},
+  {"date": "2026-07-02", "by": "operations", "about": "orders", "text": "Most refused orders are out of stock.", "reason": "Counted in June."}
+]

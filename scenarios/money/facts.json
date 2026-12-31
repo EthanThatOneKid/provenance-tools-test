@@ -1,0 +1,12 @@
+[
+  {"date": "2026-02-03", "by": "backend team", "about": "payments/charge.py", "text": "charge() returns the provider's charge id.", "reason": "Receipts and refunds need it."},
+  {"date": "2026-02-03", "by": "payments lead", "about": "payments/charge.py", "text": "Never send a charge again after a timeout.", "reason": "The provider has no idempotency keys, and a request that timed out may still have charged the card."},
+  {"date": "2026-02-10", "by": "backend team", "about": "payments/provider.py", "text": "Provider takes the app's shared http object.", "reason": "Tests should never reach the real provider."},
+  {"date": "2026-02-11", "by": "backend team", "about": "payments", "text": "Amounts are whole cents.", "reason": "Floats lose cents."},
+  {"date": "2026-03-02", "by": "backend team", "about": "payments/charge.py", "text": "Logs use key=value pairs.", "reason": "The log search tool splits on them."},
+  {"date": "2026-03-19", "by": "security lead", "about": "payments", "text": "Never log a full card number.", "reason": "Card rules forbid storing it."},
+  {"date": "2026-04-08", "by": "backend team", "about": "payments/charge.py", "text": "The default timeout of 10 seconds came from the provider's sample code.", "reason": "Nobody has measured it."},
+  {"date": "2026-05-14", "by": "support lead", "about": "payments", "text": "Support answers a double charge within one day.", "reason": "Customers call their bank after that."},
+  {"date": "2026-06-01", "by": "backend team", "about": "payments", "text": "Tests replace the provider with a mock.", "reason": "They stay fast and free."},
+  {"date": "2026-07-22", "by": "payments lead", "about": "payments", "text": "The provider answers most charges within 2 seconds, and slow ones within 20.", "reason": "Measured over June."}
+]

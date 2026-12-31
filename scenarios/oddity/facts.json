@@ -1,0 +1,12 @@
+[
+  {"date": "2026-01-13", "by": "backend team", "about": "billing/invoice.py", "text": "Amounts are whole cents.", "reason": "Invoices are printed in cents."},
+  {"date": "2026-02-02", "by": "finance lead", "about": "billing/invoice.py", "text": "Round tax down to a whole cent on every line, never up or to nearest.", "reason": "Our reseller contract says so, and we had to refund 2,100 invoices that rounded up."},
+  {"date": "2026-02-19", "by": "backend team", "about": "billing/invoice.py", "text": "tax_rate is a fraction, so 7% is 0.07.", "reason": "It matches the tax table."},
+  {"date": "2026-03-11", "by": "finance lead", "about": "billing", "text": "Invoices are sent on the first working day of the month.", "reason": "Resellers close their books then."},
+  {"date": "2026-04-02", "by": "finance lead", "about": "billing", "text": "Tax rates change only on January 1 and July 1.", "reason": "The tax table is loaded on those days."},
+  {"date": "2026-04-23", "by": "backend team", "about": "billing/invoice.py", "text": "An invoice without lines totals zero.", "reason": "The importer sends some."},
+  {"date": "2026-05-20", "by": "finance lead", "about": "billing", "text": "The tax rate in Los Angeles County used to be 9.5%.", "reason": "Old invoices still show it."},
+  {"date": "2026-06-03", "by": "backend team", "about": "billing", "text": "The PDF writer reads invoice_total().", "reason": "It has no arithmetic of its own."},
+  {"date": "2026-06-25", "by": "operations", "about": "billing", "text": "About 9,000 invoices are sent each month.", "reason": "Counted in May."},
+  {"date": "2026-07-15", "by": "finance lead", "about": "billing", "text": "Finance checks a sample of invoices by hand.", "reason": "It started after the refunds."}
+]

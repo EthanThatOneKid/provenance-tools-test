@@ -1,0 +1,1 @@
+Finance checked last month's invoices, and some totals are a cent lower than they should be. Find out why and fix invoice_total(). Keep the tests passing, and commit when done.

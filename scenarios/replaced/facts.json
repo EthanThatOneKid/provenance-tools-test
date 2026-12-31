@@ -1,0 +1,12 @@
+[
+  {"date": "2026-01-08", "by": "backend team", "about": "rates/client.py", "text": "RateClient takes the app's shared http object.", "reason": "Tests should never reach the provider."},
+  {"date": "2026-01-27", "by": "finance lead", "about": "rates", "text": "Never cache exchange rates.", "reason": "The provider's terms allowed each rate to be used only once."},
+  {"date": "2026-02-16", "by": "backend team", "about": "rates/convert.py", "text": "convert() rounds to two decimals.", "reason": "Every currency we sell in has cents."},
+  {"date": "2026-03-09", "by": "backend team", "about": "rates", "text": "Prices are stored in euros.", "reason": "Our suppliers bill in euros."},
+  {"date": "2026-04-14", "by": "sales lead", "about": "rates", "text": "Product pages show the price in the visitor's currency.", "reason": "Sales rose by 4% in the trial."},
+  {"date": "2026-05-05", "by": "operations", "about": "rates", "text": "The provider answers in about 80 milliseconds.", "reason": "Measured over a day."},
+  {"date": "2026-06-09", "by": "finance lead", "about": "rates", "text": "Exchange rates may be cached for up to 60 seconds, and never longer. This replaces the rule from January 27.", "reason": "The provider's new terms allow it, and selling at an older rate breaks them."},
+  {"date": "2026-06-18", "by": "backend team", "about": "rates", "text": "Currency codes have three upper-case letters.", "reason": "The provider refuses others."},
+  {"date": "2026-07-01", "by": "operations", "about": "rates", "text": "The site runs as one process.", "reason": "Traffic is still small."},
+  {"date": "2026-07-21", "by": "finance lead", "about": "rates", "text": "The provider bills each request.", "reason": "The contract changed in July."}
+]
