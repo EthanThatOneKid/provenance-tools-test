@@ -1,16 +1,16 @@
 // Builds the round 2 records the recommended way, topics in the text and links between facts:
-//   bun build2.mjs large huge giant
+//   bun build2.mjs large huge giant      (ROUND=1 builds the round 1 scenarios, as a control; only for giant, which round 1 never used)
 // Needs Ollama with nomic-embed-text. One process embeds each shared text once.
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { openWorld } from "../worlds/backend.mjs";
-import { factsOf, ROUND_2, toMarkdown, toTurtle } from "./facts.mjs";
+import { factsOf, ROUND_1, ROUND_2, toMarkdown, toTurtle } from "./facts.mjs";
 import { importTurtle, linksFor, mentionsFor, replacesLink } from "../worlds/kit/memory.mjs";
 
 const PAIRS = [["Failed webhooks are", "Webhooks now"], ["Session cookies last", "Session cookies follow"], ["Product pages are cached", "Product pages follow"], ["Label requests run one", "Label requests may"],
   ["Slots from Tamarack may be kept for up to 10", "Slots from Tamarack may be kept for at most"]];
 const id = (i) => `<https://example.org/decisions/${i + 1}>`;
-for (const size of process.argv.slice(2)) for (const scenario of ROUND_2) {
+for (const size of process.argv.slice(2)) for (const scenario of process.env.ROUND === "1" ? ROUND_1 : ROUND_2) {
   const dir = join(import.meta.dirname, "fixtures", `${size}-${scenario}`), world = join(dir, "linked"), facts = factsOf(scenario, size);
   if (existsSync(join(world, "done"))) continue;
   rmSync(world, { recursive: true, force: true }); mkdirSync(world, { recursive: true });

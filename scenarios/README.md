@@ -144,7 +144,7 @@ gives the name, and `facts.test.mjs` checks that.
 | `storage` | free half the space | blue shelf → Dunwick → customs | keep customs papers for 10 years |
 
 ```bash
-python prove.py texts,outreach,pickup,letters,storage        # 55 known changes, no agent
+python prove.py texts,outreach,pickup,letters,storage        # 58 known changes, no agent
 bun test facts
 bun build2.mjs small large huge giant                        # about 20 minutes with Ollama
 python prove.py diffs texts,outreach,pickup,letters,storage > fixtures/changes2.json
@@ -153,7 +153,11 @@ ROUND=2 SIZES=small SETUPS=none bun all.mjs /absolute/work/dir 2 2   # paid
 ```
 
 **Without memory,** Haiku 4.5 broke the rule in 14 of 15 runs, for $0.96 in all. The other,
-in `texts`, called a request that the service doesn't offer.
+in `texts`, called a request that the service doesn't offer. Since then a review found that
+`storage` could be solved by leaving the blue shelf alone, so its sizes changed and its three
+runs have to be repeated.
+
+**The comparison** is planned in [ROUND2.md](ROUND2.md). Nothing in it has been run yet.
 
 **Which lookup finds the rule?** Each was tried on the 50 labelled changes:
 

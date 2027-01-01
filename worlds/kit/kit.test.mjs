@@ -1,13 +1,13 @@
 // bun test kit   No agent, no cost, no embeddings.
 import { beforeEach, expect, test } from "bun:test";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { openWorld } from "../backend.mjs";
 import { DOCS, searchDocs } from "./docs.mjs";
-import { linesAround, linesFor, linesForChange, parse } from "./file.mjs";
+import { fileStore, linesAround, linesFor, linesForChange, parse } from "./file.mjs";
 import { factsAround, factsFor, factsForChange, query, remember, search } from "./memory.mjs";
 import { executeCode } from "./execute.mjs";
 
@@ -69,13 +69,16 @@ test("the file lookup follows the same folder rule", () => {
 });
 
 test("every example in the docs runs", async () => {
-  await remember(client, [fact(), fact({ text: "The sync starts at 01:00." }), fact({ text: "The partner limits requests." })]);
-  for (const d of DOCS) { const r = await executeCode(d.code, api); expect([d.title, r.error]).toEqual([d.title, undefined]); expect(JSON.stringify(r.result).length).toBeGreaterThan(5); }
+  const path = join(folder(), "DECISIONS.md"), file = fileStore(path), some = ["Watering starts at 06:00.", "No watering in winter."].map((text) => fact({ text, appliesTo: ["garden"], date: "2026-07-01" }));
+  writeFileSync(path, "# Decisions\n\n");
+  await remember(client, some); await file.remember(some);
+  for (const store of ["worlds", "file"]) for (const d of DOCS.filter((d) => !d.only || d.only === store)) { const r = await executeCode(d.code, store === "file" ? file : api); expect([d.title, r.error]).toEqual([d.title, undefined]); expect(JSON.stringify(r.result).length).toBeGreaterThan(5); }
 });
 test("docs are found by what an agent wants to do", () => {
   expect(searchDocs("record a decision").split("\n")[0]).toContain("Record");
   expect(searchDocs("rules about a file I will change").split("\n")[0]).toContain("Before you change");
   expect(searchDocs("zzz")).toContain("Topics");
+  for (const q of ["rules about files", "replace a fact"]) { expect(searchDocs(q, "worlds")).toContain("are left out"); expect(searchDocs(q, "file")).toContain("The newer one counts"); expect(searchDocs(q)).not.toContain("REPLACED"); }
 });
 test("calls can be chained and run at the same time", async () => {
   const r = await executeCode('const [id] = await world.remember({ text: "A", reason: "b", by: "c", appliesTo: ["x"] }); const [a, b] = await Promise.all([world.factsFor(["x"]), world.search("A")]); return [id === a[0].id, b.length];', api);
@@ -127,4 +130,21 @@ test("links are followed step by step, once each, without replaced facts", async
   expect(linesAround(lines, ["app/b.py"], 1).length).toBe(2);
   expect(linesAround(lines, ["app/b.py"], 2).length).toBe(3);
   await expect(remember(client, fact({ mentions: "north" }))).rejects.toThrow("mentions must");
+});
+test("both stores give an agent the same answers", async () => {
+  const path = join(folder(), "DECISIONS.md"), file = fileStore(path);
+  writeFileSync(path, "# Decisions\n\n");
+  const facts = [fact({ text: "Uses North.", appliesTo: ["app/a.py"], mentions: ["partners/north"] }), fact({ text: "Rule of the thing.", appliesTo: ["partners/north"], date: "2026-02-01" }), fact({ text: "Unrelated.", appliesTo: ["partners/south"] })];
+  await remember(client, facts); const ids = await file.remember(facts);
+  const bare = (fs) => fs.map(({ id: _, ...f }) => f);
+  expect(bare(await file.factsFor(["app/b.py"]))).toEqual(bare(await factsAround(client, ["app/b.py"])));
+  expect(bare(await file.search("Unrelated", 1))).toEqual(bare(await search(client, "Unrelated", 1)));
+  await expect(file.remember({})).rejects.toThrow("Nothing was saved");
+  await expect(file.remember(fact({ replaces: "https://example.org/decisions/line-99" }))).rejects.toThrow("no fact has the id");
+  await file.remember(fact({ text: "New\nline", appliesTo: ["partners/north"], replaces: ids[1] }));
+  expect((await file.search("new line", 1))[0].text).toContain("This replaces: partners/north: Rule of the thing.");
+});
+test("no guide hints at a benchmark task", () => {
+  const words = /partner|supplier|contract|request|batch|cache|customs|birth|limits? of|larkspur|halcyon|tamarack|wexcombe|dunwick|never|at most/i;
+  for (const d of DOCS) expect([d.title, words.exec(`${d.text} ${d.code}`)?.[0]]).toEqual([d.title, undefined]);
 });

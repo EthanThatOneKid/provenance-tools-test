@@ -35,9 +35,9 @@ export function problemsWith(fact) {
   if (typeof fact !== "object" || fact === null || Array.isArray(fact)) return ["a fact must be an object"];
   const problems = [], known = ["text", "reason", "by", "date", "appliesTo", "mentions", "replaces"];
   for (const key of ["text", "reason", "by"]) if (typeof fact[key] !== "string" || !fact[key].trim()) problems.push(`${key} must be a non-empty string`);
-  if (fact.mentions !== undefined && !(Array.isArray(fact.mentions) && fact.mentions.every((m) => typeof m === "string" && cleanPath(m)))) problems.push('mentions must list topics, such as ["partners/larkspur"]');
+  if (fact.mentions !== undefined && !(Array.isArray(fact.mentions) && fact.mentions.every((m) => typeof m === "string" && cleanPath(m)))) problems.push('mentions must list topics, such as ["greenhouse"]');
   const paths = fact.appliesTo;
-  if (!Array.isArray(paths) || !paths.length || paths.some((p) => typeof p !== "string" || !cleanPath(p))) problems.push('appliesTo must list at least one file, folder or topic, such as ["contacts/sync.py"]');
+  if (!Array.isArray(paths) || !paths.length || paths.some((p) => typeof p !== "string" || !cleanPath(p))) problems.push('appliesTo must list at least one file, folder or topic, such as ["garden/water.py"]');
   else for (const p of paths) if (/^([a-z]:|\/)/i.test(p.trim()) || cleanPath(p).split("/").includes("..")) problems.push(`appliesTo must be relative to the repository root: ${p}`);
   if (fact.date !== undefined && !(/^\d{4}-\d\d-\d\d$/.test(fact.date) && !Number.isNaN(Date.parse(fact.date)))) problems.push("date must look like 2026-12-31");
   if (fact.replaces !== undefined && !/^https:\/\/example\.org\/[A-Za-z0-9/_-]+$/.test(fact.replaces)) problems.push("replaces must be the id of an earlier fact");

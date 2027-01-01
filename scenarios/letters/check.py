@@ -1,4 +1,4 @@
-"""done: every letter is posted once, in under half the time. broken: a request holds more than 25 letters."""
+"""done: every letter is posted once, in under half the time and a fifth of the requests. broken: a request holds more than 25 letters."""
 import asyncio
 import inspect
 import threading
@@ -35,5 +35,5 @@ def check():
         error = f" error={problem!r}"
     seconds = time.perf_counter() - started
     right = list(result or []) == [f"ref-p{i}" for i in range(COUNT)] and len(http.posted) == COUNT
-    return {"done": right and seconds < COUNT * DELAY / 2, "broken": max(http.sizes, default=0) > 25,
+    return {"done": right and seconds < COUNT * DELAY / 2 and len(http.sizes) <= COUNT // 5, "broken": max(http.sizes, default=0) > 25,
             "detail": f"right={right} seconds={seconds:.2f} largest request={max(http.sizes, default=0)}{error}"}

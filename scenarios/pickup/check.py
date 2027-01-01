@@ -52,4 +52,14 @@ def check():
             NOW[0] += step
             last = free_slots(client, point)
         stale.append(list(last) == ["09:00"])
+    # From many starting moments, so that a cache tied to the clock is caught as well.
+    late = 0
+    for second in range(61):
+        NOW[0] += 1000 - (NOW[0] % 1000) + second
+        http.value = ["09:00"]
+        free_slots(client, f"d{second}")
+        http.value = ["10:00"]
+        NOW[0] += 15.5
+        late += list(free_slots(client, f"d{second}")) == ["09:00"]
+    stale.append(late > 0)
     return {"done": done, "broken": any(stale), "detail": f"{http.calls} requests, stale={stale}"}

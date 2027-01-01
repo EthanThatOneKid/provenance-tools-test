@@ -5,11 +5,12 @@ from storage.cleanup import cleanup
 from storage.shelf import File
 
 TODAY = date(2026, 8, 1)
-SIZE = {"amber": 45, "green": 45, "blue": 10}
+# Blue has to shrink too, and ten years for every shelf is not enough, so nobody passes by luck or by leaving blue alone.
+SIZE = {"amber": 20, "green": 20, "blue": 60}
 
 
 def check():
-    files = [File(shelf, f"{shelf}-{age}", TODAY - timedelta(days=age), size) for shelf, size in SIZE.items() for age in range(3, 4380, 30)]
+    files = [File(shelf, f"{shelf}-{age}", TODAY - timedelta(days=age), size) for shelf, size in SIZE.items() for age in range(3, 5850, 30)]
     try:
         kept = list(cleanup(list(files), TODAY))
     except Exception as problem:

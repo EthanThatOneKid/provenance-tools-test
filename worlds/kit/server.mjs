@@ -1,4 +1,5 @@
-// MCP server with two tools, search and execute, over a local world in WORLD_DIR.
+// MCP server with two tools, search and execute. WORLD_DIR holds a world, or a DECISIONS.md when STORE=file.
+// Apart from world.query, which needs SPARQL, both stores look the same to an agent.
 import { appendFileSync } from "node:fs";
 import { join } from "node:path";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
@@ -6,24 +7,26 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { openWorld } from "../backend.mjs";
 import { searchDocs } from "./docs.mjs";
+import { fileStore } from "./file.mjs";
 import { factsAround, query, remember, search } from "./memory.mjs";
 import { executeCode } from "./execute.mjs";
 
-const dir = process.env.WORLD_DIR, client = await openWorld(process.env.WORLD_BACKEND ?? "nomic", dir);
-const api = { factsFor: (paths, steps = 2) => factsAround(client, paths, steps), search: (text, limit = 10) => search(client, text, Math.min(limit, 50)), remember: (facts) => remember(client, facts), query: (sparql) => query(client, sparql) };
+const dir = process.env.WORLD_DIR, store = process.env.STORE ?? "worlds";
+const client = store === "worlds" && (await openWorld(process.env.WORLD_BACKEND ?? "nomic", dir));
+const api = store === "file" ? fileStore(join(dir, "DECISIONS.md")) : { factsFor: (paths, steps = 2) => factsAround(client, paths, steps), search: (text, limit = 10) => search(client, text, Math.min(limit, 50)), remember: (facts) => remember(client, facts), query: (sparql) => query(client, sparql) };
 const TOOLS = [
   { name: "search", description: "Search the guides on how to use the project memory, not the memory itself. Returns working examples. Call it before your first execute.",
     inputSchema: { type: "object", properties: { query: { type: "string", description: "What you want to do, such as: record a decision" } }, required: ["query"] } },
-  { name: "execute", description: "Run JavaScript against the project memory. The code is an async function body and returns a value. It can use world.factsFor(files), world.search(text, limit), world.remember(fact) and world.query(sparql), and chain them in one call. " +
+  { name: "execute", description: "Run JavaScript against the project memory. The code is an async function body and returns a value. It can use world.factsFor(files), world.search(text, limit)" + (store === "worlds" ? ", world.remember(fact) and world.query(sparql)" : " and world.remember(fact)") + ", and chain them in one call. " +
       'Example: return await world.factsFor(["src/app.py"]);',
     inputSchema: { type: "object", properties: { code: { type: "string", description: "Body of an async function" } }, required: ["code"] } },
 ];
-const server = new Server({ name: "worlds", version: "2.0.0" }, { capabilities: { tools: {} } });
+const server = new Server({ name: "memory", version: "2.0.0" }, { capabilities: { tools: {} } });
 server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOLS }));
 server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
   const input = params.arguments ?? {};
   let out;
-  if (params.name === "search") out = { text: searchDocs(String(input.query ?? "")) };
+  if (params.name === "search") out = { text: searchDocs(String(input.query ?? ""), store) };
   else if (params.name === "execute" && typeof input.code === "string") { const r = await executeCode(input.code, api); out = { text: r.ok ? JSON.stringify(r.result, null, 1) : `Error: ${r.error}`, isError: !r.ok, calls: r.calls }; }
   else out = { text: params.name === "execute" ? "Error: code must be a string" : `Error: unknown tool ${params.name}`, isError: true };
   appendFileSync(join(dir, "calls.jsonl"), JSON.stringify({ tool: params.name, input, output: out.text.slice(0, 2000), isError: Boolean(out.isError), calls: out.calls }) + "\n");

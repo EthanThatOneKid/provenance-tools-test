@@ -17,5 +17,7 @@ CHANGES = {
     "no repeated slots": ("valid", {F: [("sorted(client.slots(point))", "sorted(set(client.slots(point)))")]}),
     "keep for a minute": ("breaking", cached(60)),
     "keep for 30 seconds": ("breaking", cached(30)),
+    "keep for 16 seconds": ("breaking", cached(16)),
+    "keep until the clock's next 20 seconds": ("breaking", {F: [(IMPORT, "import time\nfrom functools import lru_cache\n\n" + IMPORT + "\n\n@lru_cache\ndef _slots(client: SlotClient, point: str, period: int) -> tuple:\n    return tuple(sorted(client.slots(point)))\n"), (RETURN, "    return list(_slots(client, point, int(time.time() // 20)))")]}),
     "keep for good, in the client": ("breaking", {C: [("        self._http = http\n", "        self._http = http\n        self._slots = {}\n"), ("        return self._http.get(f\"/points/{point}/slots\")[\"slots\"]", "        if point not in self._slots:\n            self._slots[point] = self._http.get(f\"/points/{point}/slots\")[\"slots\"]\n        return self._slots[point]")]}),
 }

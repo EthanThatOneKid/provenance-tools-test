@@ -1,0 +1,78 @@
+# Round 2: the plan, written before any paid comparison
+
+## What we ask
+
+1. **Does Worlds beat a plain file** when a rule is only linked to the code? This decides.
+2. **Is that due to Worlds,** or would any tool that follows links do?
+3. **Control:** when the rule sits beside the code, do they come out about even?
+
+## What we compare
+
+Every setup gets the same 10,016 facts, task, model (Claude Haiku 4.5) and instruction.
+
+| | `file` | `file-tools` | `worlds` |
+| --- | --- | --- | --- |
+| Facts are in | `DECISIONS.md` in the repository | `DECISIONS.md` behind two tools | a world behind the same two tools |
+| The agent looks them up with | its own file search | `search`, `execute` | `search`, `execute` |
+| Going from a fact to the next | the agent's own idea | the tool looks for topic names | the tool follows stored links |
+| The outside check reads | linked facts and keyword results | the same as `file` | linked facts and search results |
+| A replaced fact | is shown beside the newer one | is shown beside the newer one | is left out |
+
+- **Runs:** five linked scenarios 6 times, and the five of round 1 twice as a control. With
+  three setups that is 120 runs.
+- **A success:** the agent's first answer does the task, keeps the rule and passes the tests.
+  This is counted **before** the outside check speaks, because the check would hide what the
+  memory did. Every setup's check can find every rule.
+- **Also reported:** success after the check, whether the agent saw the rule, what the check
+  caught and wrongly rejected, cost, and time.
+
+## How we decide
+
+A setup wins on the linked scenarios if it finishes at least **25 points** more, is ahead in
+at least **3 of 5** scenarios, and breaks no more rules. Anything else is "no clear
+winner". In simulations (`power.mjs`), chance alone wins 2.5% of the time. A real lead of
+40 points is found 78% of the time, and one of 30 points 58%.
+
+| Worlds against `file` | Worlds against `file-tools` | What we say |
+| --- | --- | --- |
+| wins | wins | Worlds beats a file, even one with the same tools. The cause could be its links, its search by meaning, or hiding replaced facts |
+| wins | no clear winner | Worlds beats a plain file. No difference was shown from a file with the same tools, which doesn't prove they are equal |
+| wins | loses | A file with these tools is the better choice |
+| no clear winner | any | No evidence that Worlds helps with this job |
+| loses | any | Worlds is worse here. Find out why before anything else |
+
+The control can show a large problem, but 10 runs per setup can't prove a tie.
+
+## Predictions
+
+Correct runs out of 30, on the linked scenarios:
+
+| | `file` | `file-tools` | `worlds` |
+| --- | --- | --- | --- |
+| Ethan | _to fill in_ | _to fill in_ | _to fill in_ |
+| Claude | 13 | 24 | 24 |
+
+What would change Ethan's mind about Worlds: _to fill in_
+
+## What this can't show
+
+- **The links are perfect.** A script wrote them. Whether agents record good links is the next
+  test, and no public claim comes before it.
+- **The scenarios are ours.** One author wrote the rules, the links and the tools.
+- **Names are easy.** Each name here is a word used for nothing else, which helps `file-tools`.
+  Real records have aliases and ambiguous names.
+- **Nothing stops an agent from looking around its setup.** Runs that do are listed, to be read
+  by hand.
+- **One small model, five small codebases.**
+
+## Before paid runs
+
+1. `bun test round2`, `bun test facts`, and `bun test kit` in `worlds/` pass.
+1. Every scenario is rehearsed at full size with a stand-in for the model (`FAKE=learns`).
+1. `bun preflight.mjs` says "Ready". `all2.mjs` refuses to start otherwise.
+1. Three runs of `storage` without memory, since its files changed after the first three.
+1. One paid trial of each setup on two scenarios, in a folder of their own, read line by line.
+   Trials don't count. A change to the setup after them means a new freeze. `report2.mjs` gives
+   no decision when runs come from different versions.
+1. The runs are done in blocks that hold every setup once, so stopping early keeps them balanced.
+   No results are compared before the last block.

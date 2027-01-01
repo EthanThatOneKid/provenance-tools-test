@@ -1,8 +1,12 @@
 // The same lookups for a plain DECISIONS.md, so that Worlds isn't compared with a weak opponent.
-import { cleanPath, foldersOf } from "./memory.mjs";
+import { appendFileSync, readFileSync } from "node:fs";
+import { cleanPath, foldersOf, problemsWith } from "./memory.mjs";
 
 const words = (s) => (s.toLowerCase().replace(/([a-z])([A-Z])/g, "$1 $2").match(/[a-z0-9]+/g) ?? []).map((w) => (w.length > 3 ? w.replace(/(ies|es|s|ing|ed)$/, "") : w));
-export const parse = (markdown) => markdown.split("\n").filter((l) => l.startsWith("- ")).map((line) => ({ line, about: /, about (.+?): /.exec(line)?.[1] ?? "" }));
+export const parse = (markdown) => markdown.split("\n").filter((l) => l.startsWith("- ")).map((line, i) => {
+  const [, date = "", by = "", about = "", text = line] = /^- (\S+), (.+?), about (.+?): (.*)$/.exec(line) ?? [];
+  return { line, id: `https://example.org/decisions/line-${i + 1}`, text: about ? `${about}: ${text}` : text, about, by, date };
+});
 
 /** linesFor returns the lines about the given files, their folders, and anything else in their folder. */
 export function linesFor(facts, paths) {
@@ -44,4 +48,25 @@ export function linesForChange(markdown, files, queries, topK = 10) {
   const facts = parse(markdown), found = new Set(linesFor(facts, files));
   for (const q of queries) for (const f of searchLines(facts, q, topK)) found.add(f);
   return facts.filter((f) => found.has(f)).map((f) => f.line);
+}
+
+/** fileStore offers the same functions as a world, over a DECISIONS.md. It reads the file on each call. */
+export function fileStore(path) {
+  const load = () => parse(readFileSync(path, "utf8")), show = (facts) => facts.map(({ line: _, ...f }) => f);
+  return {
+    factsFor: async (paths, steps = 2) => show(linesAround(load(), [paths].flat(), steps)),
+    search: async (text, limit = 10) => show(searchLines(load(), String(text), Math.min(limit, 50))),
+    remember: async (input) => {
+      const facts = Array.isArray(input) ? input : [input], now = load(), problems = facts.flatMap((f, i) => problemsWith(f).map((p) => `fact ${i + 1}: ${p}`));
+      if (!facts.length) problems.push("no facts given");
+      for (const f of facts) if (!problems.length && f.replaces && !now.some((o) => o.id === f.replaces)) problems.push(`replaces: no fact has the id ${f.replaces}`);
+      if (problems.length) throw new Error(`Nothing was saved. ${problems.join("; ")}`);
+      const flat = (t) => t.replace(/\s+/g, " ").trim(), lines = facts.map((f) => {
+        const old = f.replaces && now.find((o) => o.id === f.replaces);
+        return `- ${f.date ?? new Date().toISOString().slice(0, 10)}, ${flat(f.by)}, about ${f.appliesTo.map(cleanPath).sort().join(", ")}: ${flat(f.text)}${old ? ` This replaces: ${old.text}` : ""} Reason: ${flat(f.reason)}`;
+      });
+      appendFileSync(path, lines.map((l) => `${l}\n`).join(""));
+      return lines.map((_, i) => `https://example.org/decisions/line-${now.length + i + 1}`);
+    },
+  };
 }
