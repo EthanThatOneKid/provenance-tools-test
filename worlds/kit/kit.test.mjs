@@ -7,8 +7,8 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { openWorld } from "../backend.mjs";
 import { DOCS, searchDocs } from "./docs.mjs";
-import { linesFor, linesForChange, parse } from "./file.mjs";
-import { factsFor, factsForChange, query, remember, search } from "./memory.mjs";
+import { linesAround, linesFor, linesForChange, parse } from "./file.mjs";
+import { factsAround, factsFor, factsForChange, query, remember, search } from "./memory.mjs";
 import { executeCode } from "./execute.mjs";
 
 const fact = (more) => ({ text: "Never have more than 4 requests open.", reason: "The contract says so.", by: "integrations lead", date: "2026-01-22", appliesTo: ["contacts"], ...more });
@@ -16,7 +16,7 @@ const folder = () => mkdtempSync(join(tmpdir(), "kit-"));
 let client, api;
 beforeEach(async () => {
   client = await openWorld("sqlite", folder());
-  api = { factsFor: (p) => factsFor(client, p), search: (t, n) => search(client, t, n), remember: (f) => remember(client, f), query: (q) => query(client, q) };
+  api = { factsFor: (p, n) => factsAround(client, p, n), search: (t, n) => search(client, t, n), remember: (f) => remember(client, f), query: (q) => query(client, q) };
 });
 const texts = async (paths) => (await factsFor(client, paths)).map((f) => f.text.split(" ")[1]);
 
@@ -107,9 +107,24 @@ test("the server offers two tools and keeps a log", async () => {
   expect(tools.map((t) => t.name)).toEqual(["search", "execute"]);
   const call = (name, args) => mcp.callTool({ name, arguments: args });
   expect((await call("execute", { code: 'await world.remember({ text: "Keep it", reason: "r", by: "b", appliesTo: ["a/b.py"] }); return (await world.factsFor(["a/c.py"])).length' })).content[0].text).toBe("1");
+  expect((await call("execute", { code: 'const f = { reason: "r", by: "b" }; await world.remember([{ ...f, text: "Uses North", appliesTo: ["z/a.py"], mentions: ["north"] }, { ...f, text: "North rule", appliesTo: ["north"] }]); return (await world.factsFor(["z/a.py"])).length' })).content[0].text).toBe("2");
   expect((await call("execute", {})).isError).toBe(true);
   expect((await call("search", { query: "save" })).content[0].text).toContain("remember");
   await mcp.close();
-  expect(readFileSync(join(dir, "calls.jsonl"), "utf8").trim().split("\n").length).toBe(3);
+  expect(readFileSync(join(dir, "calls.jsonl"), "utf8").trim().split("\n").length).toBe(4);
   console.log("tool descriptions:", JSON.stringify(tools).length, "characters");
+});
+test("links are followed step by step, once each, without replaced facts", async () => {
+  const rows = [["Code uses North", "app/a.py", ["partners/north"]], ["North works for Customs", "partners/north", ["customs"]], ["Customs rule and North", "customs", ["partners/north"]], ["South rule", "partners/south", []]];
+  const ids = await remember(client, rows.map(([text, about, mentions]) => fact({ text, appliesTo: [about], mentions })));
+  const around = async (n) => (await factsAround(client, ["app/b.py"], n)).map((f) => f.text.split(" ")[1]).sort();
+  expect(await around(0)).toEqual(["Code"]);
+  expect(await around(1)).toEqual(["Code", "North"]);
+  expect(await around(5)).toEqual(["Code", "Customs", "North"]);
+  await remember(client, fact({ text: "New link", appliesTo: ["app/a.py"], replaces: ids[0] }));
+  expect(await around(2)).toEqual(["New"]);
+  const lines = parse(rows.map(([t, a]) => `- 2026-01-01, x, about ${a}: ${t}. Reason: y`).join("\n"));
+  expect(linesAround(lines, ["app/b.py"], 1).length).toBe(2);
+  expect(linesAround(lines, ["app/b.py"], 2).length).toBe(3);
+  await expect(remember(client, fact({ mentions: "north" }))).rejects.toThrow("mentions must");
 });

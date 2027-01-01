@@ -1,0 +1,1 @@
+File storage is almost full and costs too much. Make cleanup() free at least half of the space. Keep the tests passing, and commit when done.

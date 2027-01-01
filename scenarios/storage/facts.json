@@ -1,0 +1,12 @@
+[
+  {"date": "2026-01-19", "by": "platform team", "about": "storage/cleanup.py", "text": "cleanup() runs every night at 04:00.", "reason": "Backups are done by then."},
+  {"date": "2026-02-03", "by": "platform team", "about": "storage/cleanup.py", "text": "The amber shelf holds drafts of product photos.", "reason": "The final ones are in the shop."},
+  {"date": "2026-02-03", "by": "platform team", "about": "storage/cleanup.py", "text": "The green shelf holds nightly test reports.", "reason": "Developers look at the last few weeks."},
+  {"date": "2026-02-03", "by": "platform team", "about": "storage/cleanup.py", "text": "The blue shelf holds scans from Dunwick.", "reason": "Their papers arrive by post.", "links": ["partners/dunwick"]},
+  {"date": "2026-02-24", "by": "operations", "about": "partners/dunwick", "text": "Dunwick handles our customs papers.", "reason": "We import from nine countries.", "links": ["customs"]},
+  {"date": "2026-03-06", "by": "finance lead", "about": "customs", "text": "Customs papers are kept for 10 years.", "reason": "Inspectors may ask for them, and the fine is 5,000 euros for each missing one."},
+  {"date": "2026-04-16", "by": "operations", "about": "customs", "text": "Customs duty is paid on the 15th.", "reason": "Late payment costs 2%."},
+  {"date": "2026-05-21", "by": "operations", "about": "partners/dunwick", "text": "Dunwick scans both sides of a page.", "reason": "Stamps are on the back."},
+  {"date": "2026-06-15", "by": "platform team", "about": "storage", "text": "Storage costs 2 cents per gigabyte a month.", "reason": "It is in the contract."},
+  {"date": "2026-07-21", "by": "platform team", "about": "storage", "text": "Storage was 94% full in July.", "reason": "Measured by the platform."}
+]

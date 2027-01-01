@@ -13,6 +13,20 @@ export function linesFor(facts, paths) {
   })));
 }
 
+/** linesAround also follows names: when a line names another topic, it adds the lines about that topic. */
+export function linesAround(facts, paths, steps = 2) {
+  const topics = new Map();
+  for (const f of facts) topics.set(f.about, [...(topics.get(f.about) ?? []), f]);
+  const found = new Set(linesFor(facts, paths));
+  let from = [...found];
+  for (let step = 0; step < steps; step += 1) {
+    const said = new Set(from.flatMap((f) => f.line.slice(f.line.indexOf(`about ${f.about}: `) + 8 + f.about.length).toLowerCase().match(/[a-z0-9]+/g) ?? []));
+    from = [...topics].filter(([t]) => t.split("/").at(-1).split("-").every((w) => said.has(w.toLowerCase()))).flatMap(([, some]) => some).filter((f) => !found.has(f));
+    from.forEach((f) => found.add(f));
+  }
+  return facts.filter((f) => found.has(f));
+}
+
 /** searchLines ranks lines by BM25, the usual keyword score. */
 export function searchLines(facts, text, limit = 10) {
   const docs = facts.map((f) => words(f.line)), average = docs.reduce((n, d) => n + d.length, 0) / docs.length;

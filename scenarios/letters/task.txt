@@ -1,0 +1,1 @@
+Posting the monthly letters takes over four hours, because every letter goes out in a request of its own. Make post_letters() much faster. Keep the tests passing, and commit when done.

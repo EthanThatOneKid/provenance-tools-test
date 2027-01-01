@@ -1,0 +1,1 @@
+Slots from Tamarack may be kept for at most 15 seconds.

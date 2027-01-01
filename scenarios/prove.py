@@ -14,7 +14,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).parent
-SCENARIOS = ["money", "privacy", "limit", "oddity", "replaced"]
+SCENARIOS = (sys.argv.pop().split(",") if len(sys.argv) > 1 and sys.argv[-1] != "diffs" else
+             ["money", "privacy", "limit", "oddity", "replaced", "texts", "outreach", "pickup", "letters", "storage"])
 
 
 def apply(repo, edits):

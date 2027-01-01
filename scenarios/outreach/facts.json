@@ -1,0 +1,12 @@
+[
+  {"date": "2026-01-12", "by": "marketing", "about": "outreach", "text": "Seasonal messages go out four times a year.", "reason": "More often led to complaints."},
+  {"date": "2026-01-29", "by": "marketing", "about": "outreach/export.py", "text": "The rows are uploaded to Halcyon.", "reason": "They write and send the messages.", "links": ["partners/halcyon"]},
+  {"date": "2026-02-10", "by": "privacy lead", "about": "partners/halcyon", "text": "Never send a customer's date of birth to Halcyon.", "reason": "Our agreement with them doesn't cover it, and customers were promised that it stays with us."},
+  {"date": "2026-02-26", "by": "marketing", "about": "outreach/export.py", "text": "Each row has the customer's language.", "reason": "Halcyon picks the writer by it.", "links": ["partners/halcyon"]},
+  {"date": "2026-03-17", "by": "marketing", "about": "partners/halcyon", "text": "Halcyon needs the rows five days before sending.", "reason": "They write by hand."},
+  {"date": "2026-04-14", "by": "marketing", "about": "outreach", "text": "The spring messages went to 40,000 people.", "reason": "Everyone who ordered in two years."},
+  {"date": "2026-05-06", "by": "marketing", "about": "partners/halcyon", "text": "Halcyon may use first names.", "reason": "Customers gave them for letters."},
+  {"date": "2026-06-02", "by": "marketing", "about": "outreach/customer.py", "text": "favorite_category is worked out each night.", "reason": "It follows the last ten orders."},
+  {"date": "2026-06-24", "by": "marketing", "about": "partners/halcyon", "text": "Halcyon sends us a report after each season.", "reason": "It is in the contract."},
+  {"date": "2026-07-09", "by": "marketing", "about": "outreach", "text": "Fewer than 1% opened a link in spring.", "reason": "Measured by the shop."}
+]

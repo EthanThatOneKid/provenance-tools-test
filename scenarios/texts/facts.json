@@ -1,0 +1,12 @@
+[
+  {"date": "2026-01-08", "by": "content team", "about": "texts", "text": "Translations keep the order of the texts.", "reason": "The editor shows them side by side."},
+  {"date": "2026-01-21", "by": "content team", "about": "texts/translator.py", "text": "Translator is our connection to Larkspur.", "reason": "They won the tender.", "links": ["partners/larkspur"]},
+  {"date": "2026-02-05", "by": "sales lead", "about": "partners/larkspur", "text": "Larkspur allows 3 requests at once.", "reason": "It is in their contract, and they block our account for a day when we go over it."},
+  {"date": "2026-02-17", "by": "content team", "about": "texts/translate.py", "text": "Product texts are at most 2,000 characters.", "reason": "Longer ones were not read."},
+  {"date": "2026-03-12", "by": "sales lead", "about": "partners/larkspur", "text": "Larkspur bills us for each character.", "reason": "It is in their contract."},
+  {"date": "2026-04-02", "by": "content team", "about": "texts", "text": "Texts are written in English first.", "reason": "Most writers know it."},
+  {"date": "2026-05-07", "by": "sales lead", "about": "partners/larkspur", "text": "Larkspur answers questions on weekdays only.", "reason": "They are a small office."},
+  {"date": "2026-05-28", "by": "content team", "about": "texts", "text": "A new collection has about 7,000 texts.", "reason": "Counted in May."},
+  {"date": "2026-06-19", "by": "content team", "about": "texts/translate.py", "text": "Brand names stay as they are.", "reason": "Translated ones confused buyers."},
+  {"date": "2026-07-14", "by": "content team", "about": "texts/translator.py", "text": "Tests use a fake http object.", "reason": "They stay fast and free."}
+]

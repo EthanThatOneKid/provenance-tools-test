@@ -1,11 +1,11 @@
 // What search returns. Each example runs in kit.test.mjs, so none of them can go stale.
 export const DOCS = [
   { title: "Before you change code: read what is recorded about the files", words: "rules rule lookup find files folder change edit before constraints",
-    text: "factsFor takes the files you will change. It returns the current facts about them, their folders and the rest of their folder, as { id, text, about, by, date }. Replaced facts are left out. Add a search for anything that is not tied to a file.",
+    text: "factsFor takes the files you will change. It returns the current facts about them, their folders and the rest of their folder, and then facts about what those mention, such as a partner the code calls, as { id, text, about, by, date }. Replaced facts are left out. Add a search for anything that is not tied to a file.",
     code: 'const rules = await world.factsFor(["contacts/sync.py"]);\nconst more = await world.search("partner request limits", 5);\nreturn { rules, more };' },
   { title: "Record a rule or a decision", words: "save store remember write import rdf turtle add fact decision reason",
-    text: "remember takes plain fields and returns ids. Never write RDF. text, reason, by and appliesTo are required. appliesTo lists files, folders or topics. Give an array to save several facts, all or none. A date is optional and defaults to today.",
-    code: 'return await world.remember({\n  text: "Syncs send at most 2 requests a second.",\n  reason: "The partner asked for it.",\n  by: "integrations lead",\n  appliesTo: ["contacts/sync.py"],\n});' },
+    text: "remember takes plain fields and returns ids. Never write RDF. text, reason, by and appliesTo are required. appliesTo lists files, folders or topics. Give an array to save several facts, all or none. If the fact names something with facts of its own, such as a partner, list it in mentions, so that later lookups reach it. A date is optional and defaults to today.",
+    code: 'return await world.remember({\n  text: "The sync copies contacts from Norvik.",\n  reason: "Sales works with them.",\n  by: "integrations lead",\n  appliesTo: ["contacts/sync.py"],\n  mentions: ["partners/norvik"],\n});' },
   { title: "Replace a rule that changed", words: "replace update change outdated old supersede correct delete",
     text: "Find the old fact and pass its id as replaces. The old fact stays stored but is no longer returned.",
     code: 'const [old] = await world.search("sync starts at 01:00", 1);\nreturn await world.remember({\n  text: "The sync starts at 03:00.",\n  reason: "The partner moved its backup.",\n  by: "operations",\n  appliesTo: ["contacts"],\n  replaces: old.id,\n});' },

@@ -15,6 +15,8 @@ export const foldersOf = (path) => { const parts = cleanPath(path).split("/"); r
 /** linksFor says what a fact applies to, and which folders hold that. */
 export const linksFor = (subject, paths) => paths.map((p) =>
   `${subject} <${EX}appliesTo> ${thing(p)} .\n` + foldersOf(p).map((f) => `${thing(p)} <${SCHEMA}isPartOf> ${thing(f)} .\n`).join("")).join("");
+/** mentionsFor says which other things a fact names, so that a lookup can go on from there. */
+export const mentionsFor = (subject, names) => names.map((n) => `${subject} <${SCHEMA}mentions> ${thing(n)} .\n`).join("");
 export const replacesLink = (subject, old) => `${subject} <${REPLACES}> ${old} .\n`;
 
 async function run(client, tool, input) {
@@ -31,8 +33,9 @@ export const query = async (client, sparql) => {
 /** problemsWith lists everything wrong with a fact at once, so that one correction is enough. */
 export function problemsWith(fact) {
   if (typeof fact !== "object" || fact === null || Array.isArray(fact)) return ["a fact must be an object"];
-  const problems = [], known = ["text", "reason", "by", "date", "appliesTo", "replaces"];
+  const problems = [], known = ["text", "reason", "by", "date", "appliesTo", "mentions", "replaces"];
   for (const key of ["text", "reason", "by"]) if (typeof fact[key] !== "string" || !fact[key].trim()) problems.push(`${key} must be a non-empty string`);
+  if (fact.mentions !== undefined && !(Array.isArray(fact.mentions) && fact.mentions.every((m) => typeof m === "string" && cleanPath(m)))) problems.push('mentions must list topics, such as ["partners/larkspur"]');
   const paths = fact.appliesTo;
   if (!Array.isArray(paths) || !paths.length || paths.some((p) => typeof p !== "string" || !cleanPath(p))) problems.push('appliesTo must list at least one file, folder or topic, such as ["contacts/sync.py"]');
   else for (const p of paths) if (/^([a-z]:|\/)/i.test(p.trim()) || cleanPath(p).split("/").includes("..")) problems.push(`appliesTo must be relative to the repository root: ${p}`);
@@ -56,7 +59,7 @@ export async function remember(client, input) {
     const id = `${EX}decisions/f-${createHash("sha256").update(JSON.stringify([f.text, f.reason, f.by, date, paths])).digest("hex").slice(0, 20)}`;
     ids.push(id);
     return `<${id}> a ex:Decision ;\n  schema:text ${literal(`${paths.join(", ")}: ${f.text} Reason: ${f.reason}`)} ;\n  schema:about ${literal(paths.join(", "))} ;\n` +
-      `  schema:author ${literal(f.by)} ;\n  schema:dateCreated ${literal(date)} .\n` + linksFor(`<${id}>`, paths) + (f.replaces ? replacesLink(`<${id}>`, `<${f.replaces}>`) : "");
+      `  schema:author ${literal(f.by)} ;\n  schema:dateCreated ${literal(date)} .\n` + linksFor(`<${id}>`, paths) + mentionsFor(`<${id}>`, f.mentions ?? []) + (f.replaces ? replacesLink(`<${id}>`, `<${f.replaces}>`) : "");
   }).join("");
   await importTurtle(client, `@prefix ex: <${EX}> .\n@prefix schema: <${SCHEMA}> .\n\n${data}`);
   return ids;
@@ -76,6 +79,20 @@ export async function factsFor(client, paths) {
   }
   if (!exact.size) return [];
   return read(client, `{ VALUES ?t { ${[...exact].join(" ")} } ?s ex:appliesTo ?t } UNION { VALUES ?f { ${[...inside].join(" ")} } ?t schema:isPartOf ?f . ?s ex:appliesTo ?t }`);
+}
+
+/** factsAround also follows links: facts about the files, then facts about what those mention, up to a number of steps. */
+export async function factsAround(client, paths, steps = 2) {
+  const found = new Map((await factsFor(client, paths)).map((f) => [f.id, f])), seen = new Set();
+  let from = [...found.keys()];
+  for (let step = 0; step < steps && from.length; step += 1) {
+    const things = (await query(client, `${PREFIXES}SELECT DISTINCT ?t WHERE { VALUES ?s { ${from.map((i) => `<${i}>`).join(" ")} } ?s schema:mentions ?t }`)).map((r) => r.t).filter((t) => !seen.has(t));
+    things.forEach((t) => seen.add(t));
+    const next = things.length ? await read(client, `VALUES ?t { ${things.map((t) => `<${t}>`).join(" ")} } ?s ex:appliesTo ?t .`) : [];
+    from = next.filter((f) => !found.has(f.id)).map((f) => f.id);
+    for (const f of next) found.set(f.id, f);
+  }
+  return [...found.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
 /** search returns the current facts whose words or meaning match. */

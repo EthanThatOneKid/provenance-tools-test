@@ -142,3 +142,17 @@ they stored, plus 677 unrelated sentences from a docs site.
   embedded once, and the work is split by scenario.
 - **Still open:** whether agents do better with two tools than with three, and whether a
   sub-agent records better fields. Both need paid runs.
+
+## 2027-01-01: rules reachable only through a link
+
+- **Practice that held:** record what a fact mentions, and follow those links from the files
+  being changed. It found 50 of 50 rules at 10,016 facts. Worlds search found 28.
+- **Practice that held:** use Worlds 0.16.16 or later. Its new joins made that lookup about
+  10 times faster at 10,016 facts.
+- **Found:** `executeSparql` reports a syntax error as "updates are disabled". 24 of 138
+  agent queries hit that, filed as wazootech/worlds-sdk-ts#533.
+- **Hurdle:** two scenario ideas clashed with facts already in the shared record, and were
+  replaced before any run.
+- **Hurdle:** the first replay at 10,016 facts ran out of time. Timing single lookups showed
+  that the join read every text.
+- **Still open:** do agents use the links without being told how? Do they record them?

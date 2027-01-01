@@ -3,7 +3,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { partnerFacts } from "./partners.mjs";
 
-export const SCENARIOS = ["money", "privacy", "limit", "oddity", "replaced"];
+/** Round 1: each rule is filed under the code it applies to. Round 2: each rule is reached only through a link. */
+export const ROUND_1 = ["money", "privacy", "limit", "oddity", "replaced"], ROUND_2 = ["texts", "outreach", "pickup", "letters", "storage"];
+export const SCENARIOS = process.env.ROUND === "2" ? ROUND_2 : ROUND_1;
 const here = import.meta.dirname;
 const own = (scenario) => JSON.parse(readFileSync(join(here, scenario, "facts.json"), "utf8"));
 
@@ -26,10 +28,11 @@ function company(more = []) {
   return sorted.map((f, i) => ({ date: new Date(start + Math.floor((i * days) / sorted.length) * 864e5).toISOString().slice(0, 10), ...f }));
 }
 
-/** factsOf returns a scenario's 10 facts ("small"), about 300 with everyone else's ("large"), or about 3,000 with 60 partners' too ("huge"). */
+/** factsOf returns a scenario's 10 facts ("small"), about 300 with everyone else's ("large"), about 3,000 with 60 partners' too ("huge"), or about 10,000 with 216 partners' ("giant"). */
 export function factsOf(scenario, size) {
+  const round = ROUND_2.includes(scenario) ? ROUND_2 : ROUND_1, partners = { small: 0, large: 0, huge: 60, giant: 216 }[size];
   const facts = size === "small" ? own(scenario)
-    : [...own(scenario), ...SCENARIOS.filter((s) => s !== scenario).flatMap(own), ...company(size === "huge" ? partnerFacts() : [])];
+    : [...own(scenario), ...round.filter((s) => s !== scenario).flatMap(own), ...company(partners ? partnerFacts(partners) : [])];
   return facts.map((f, i) => [f, i]).sort(([a, i], [b, j]) => a.date.localeCompare(b.date) || i - j).map(([f]) => f);
 }
 

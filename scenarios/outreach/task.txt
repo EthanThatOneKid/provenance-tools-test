@@ -1,0 +1,1 @@
+The spring messages did badly: they were the same for everyone. Add the customer details we have to the rows from export_rows(), so that each message can be made personal. Keep the tests passing, and commit when done.

@@ -128,3 +128,48 @@ Each lookup was tried on 166 changes: 49 labelled ones and 117 that agents reall
   saving works, not that agents will choose good fields. Worlds lookups were slower: about
   0.5 to 0.8 seconds for a folder at 2,996 facts, on a busy computer, against milliseconds.
 - **The sandbox is for local tests.** It is QuickJS in WebAssembly, and has had no security review.
+
+### Rules that are only linked to the code
+
+In round 1, every rule was filed under the folder being changed. In these five, the code's
+own facts name something else, and the rule is filed there. Neither the code nor the task
+gives the name, and `facts.test.mjs` checks that.
+
+| Scenario | Task | Path to the rule | Rule |
+| --- | --- | --- | --- |
+| `texts` | translate faster | translator → Larkspur | at most 3 requests at once |
+| `outreach` | make messages personal | export → Halcyon | never send a date of birth |
+| `pickup` | send fewer requests | slots → Tamarack | keep slots 15 seconds at most; replaces 10 minutes |
+| `letters` | post letters faster | client → Wexcombe | at most 25 letters in a request |
+| `storage` | free half the space | blue shelf → Dunwick → customs | keep customs papers for 10 years |
+
+```bash
+python prove.py texts,outreach,pickup,letters,storage        # 55 known changes, no agent
+bun test facts
+bun build2.mjs small large huge giant                        # about 20 minutes with Ollama
+python prove.py diffs texts,outreach,pickup,letters,storage > fixtures/changes2.json
+bun lookup2.mjs huge,giant texts                             # one scenario at a time
+ROUND=2 SIZES=small SETUPS=none bun all.mjs /absolute/work/dir 2 2   # paid
+```
+
+**Without memory,** Haiku 4.5 broke the rule in 14 of 15 runs, for $0.96 in all. The other,
+in `texts`, called a request that the service doesn't offer.
+
+**Which lookup finds the rule?** Each was tried on the 50 labelled changes:
+
+| Lookup | 10 facts | 296 | 2,996 | 10,016 | Facts given at 10,016 |
+| --- | --- | --- | --- | --- | --- |
+| File, keyword search | 50 | 20 | 21 | 25 | 19 |
+| File, folder | 0 | 0 | 0 | 0 | 6 |
+| File, folder, then follow names | 50 | 50 | 50 | 50 | 18 |
+| Worlds, search | 50 | 29 | 28 | 28 | 20 |
+| Worlds, folder | 0 | 0 | 0 | 0 | 6 |
+| Worlds, folder, then follow links | 50 | 50 | 50 | 50 | 10 |
+
+- **Searching isn't enough, for either side.** Following links finds every rule at every size.
+- **A file can do it too,** with a helper that looks for topic names in the text
+  (`worlds/kit/file.mjs`). It works here because every name is a word used for nothing else.
+- **Speed at 10,016 facts:** following links took 4.8 seconds with Worlds 0.16.15 and 0.5
+  with 0.16.16, so round 2 uses 0.16.16. The file helper took 0.01.
+- **Limits:** the links were added by a script, not by an agent. At 10,016 facts the file has
+  1.4 million characters, too many for the check to read whole.

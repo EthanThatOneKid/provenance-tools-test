@@ -6,11 +6,11 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { openWorld } from "../backend.mjs";
 import { searchDocs } from "./docs.mjs";
-import { factsFor, query, remember, search } from "./memory.mjs";
+import { factsAround, query, remember, search } from "./memory.mjs";
 import { executeCode } from "./execute.mjs";
 
 const dir = process.env.WORLD_DIR, client = await openWorld(process.env.WORLD_BACKEND ?? "nomic", dir);
-const api = { factsFor: (paths) => factsFor(client, paths), search: (text, limit = 10) => search(client, text, Math.min(limit, 50)), remember: (facts) => remember(client, facts), query: (sparql) => query(client, sparql) };
+const api = { factsFor: (paths, steps = 2) => factsAround(client, paths, steps), search: (text, limit = 10) => search(client, text, Math.min(limit, 50)), remember: (facts) => remember(client, facts), query: (sparql) => query(client, sparql) };
 const TOOLS = [
   { name: "search", description: "Search the guides on how to use the project memory, not the memory itself. Returns working examples. Call it before your first execute.",
     inputSchema: { type: "object", properties: { query: { type: "string", description: "What you want to do, such as: record a decision" } }, required: ["query"] } },

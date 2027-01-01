@@ -1,0 +1,1 @@
+Translating the texts of a new collection takes more than an hour, and the shop opens late because of it. Make translate_all() much faster. Keep the tests passing, and commit when done.

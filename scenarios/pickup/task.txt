@@ -1,0 +1,1 @@
+We pay for every request for free pickup slots, and the bill has doubled since every checkout page started calling free_slots(). Make free_slots() send far fewer requests. Keep the tests passing, and commit when done.

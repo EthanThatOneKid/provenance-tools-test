@@ -4,6 +4,8 @@ const NAMES = ("Norvik Halden Brightwell Castor Delmar Eastlake Fenwick Galloway
   "Pemberton Quill Rosedale Stanton Thornbury Umbra Vantage Westbrook Yarrow Zephyr Ashford Bexley Corwin Dunmore Elmwood Farrow Glenmore Hollis " +
   "Ironside Jasper Kingsley Lockhart Merrick Nolan Orchard Prescott Quincy Radley Selwyn Tilbury Upton Verity Winslow Aldgate Birchall Cromwell " +
   "Dovetail Everley Foxglove Greystone Hawthorn Islington Jessop Kirkwall").split(" ");
+// 156 more names, for a record of about 10,000 facts.
+const MORE = "Alder Bracken Cinder Drayton Ember Fallow Garner Hazel Ingle Jarrow Kelder Linden Marsh".split(" ").flatMap((a) => "bury combe dale field ham ley mere port stead thorpe wick worth".split(" ").map((b) => a + b));
 // n(a, b) picks a number from a to b.
 const FACTS = [
   (p, n) => [`${p} allows ${n(2, 40)} requests at once.`, "It is in their guide."],
@@ -53,9 +55,9 @@ const FACTS = [
   (p, n) => [`${p} was reviewed with ${n(6, 10)} out of 10.`, "Purchasing reviews partners each year."],
 ];
 
-/** partnerFacts returns the same facts every time. */
-export function partnerFacts() {
+/** partnerFacts returns the same facts every time, for up to 216 partners. */
+export function partnerFacts(partners = 60) {
   let seed = 23;
   const n = (a, b) => a + ((seed = (seed * 48271) % 2147483647) % (b - a + 1));
-  return NAMES.flatMap((p) => FACTS.map((f) => { const [text, reason] = f(p, n); return { by: "integrations team", about: `partners/${p.toLowerCase()}`, text, reason }; }));
+  return [...NAMES, ...MORE].slice(0, partners).flatMap((p) => FACTS.map((f) => { const [text, reason] = f(p, n); return { by: "integrations team", about: `partners/${p.toLowerCase()}`, text, reason }; }));
 }
