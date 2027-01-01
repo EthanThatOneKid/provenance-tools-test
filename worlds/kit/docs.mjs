@@ -1,4 +1,4 @@
-// What search_docs returns. Each example runs in kit.test.mjs, so none of them can go stale.
+// What search returns. Each example runs in kit.test.mjs, so none of them can go stale.
 export const DOCS = [
   { title: "Before you change code: read what is recorded about the files", words: "rules rule lookup find files folder change edit before constraints",
     text: "factsFor takes the files you will change. It returns the current facts about them, their folders and the rest of their folder, as { id, text, about, by, date }. Replaced facts are left out. Add a search for anything that is not tied to a file.",
@@ -12,7 +12,7 @@ export const DOCS = [
   { title: "Ask a precise question with SPARQL", words: "sparql query select count filter who when author date advanced",
     text: "query runs a read-only SPARQL query and returns rows as plain objects. Facts have schema:text, schema:author, schema:dateCreated and ex:appliesTo. Use it for counting and filtering; use search for words.",
     code: 'return await world.query(`\n  PREFIX schema: <https://schema.org/>\n  SELECT ?by (COUNT(?f) AS ?facts) WHERE { ?f schema:text ?t ; schema:author ?by }\n  GROUP BY ?by ORDER BY DESC(?facts) LIMIT 5`);' },
-  { title: "Limits of run_code", words: "limits error timeout sandbox network files memory",
+  { title: "Limits of execute", words: "limits error timeout sandbox network files memory",
     text: "The code is the body of an async JavaScript function. It can reach only world: no files, network or imports. It may run for 30 seconds, make 50 world calls, and return 20,000 characters. Return only what you need.",
     code: 'const facts = await world.factsFor(["contacts"]);\nreturn facts.filter((f) => /never|at most/i.test(f.text)).map((f) => f.text);' },
 ];

@@ -3,8 +3,8 @@ import { getQuickJS, shouldInterruptAfterDeadline } from "quickjs-emscripten";
 
 const LIMITS = { ms: 30_000, calls: 50, characters: 20_000, memory: 64 * 1024 * 1024 };
 
-/** runCode runs the body of an async function and returns { ok, result | error, calls }. */
-export async function runCode(code, api, limits = {}) {
+/** executeCode runs the body of an async function and returns { ok, result | error, calls }. */
+export async function executeCode(code, api, limits = {}) {
   const max = { ...LIMITS, ...limits }, deadline = Date.now() + max.ms, calls = [];
   const runtime = (await getQuickJS()).newRuntime();
   runtime.setMemoryLimit(max.memory); runtime.setMaxStackSize(512 * 1024); runtime.setInterruptHandler(shouldInterruptAfterDeadline(deadline));

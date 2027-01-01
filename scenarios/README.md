@@ -91,7 +91,7 @@ the file was ahead on both large records. Claude Haiku 4.5, 15 runs per row, no 
 ## Round 2: using Worlds properly (no agent runs yet)
 
 Round 1 stored sentences and searched them. [`worlds/kit`](../worlds/kit) uses links and
-plain fields instead, behind two MCP tools, `search_docs` and `run_code`.
+plain fields instead, behind two MCP tools, `search` and `execute`.
 
 ```bash
 python prove.py diffs > fixtures/changes.json

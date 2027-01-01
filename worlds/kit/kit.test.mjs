@@ -9,7 +9,7 @@ import { openWorld } from "../backend.mjs";
 import { DOCS, searchDocs } from "./docs.mjs";
 import { linesFor, linesForChange, parse } from "./file.mjs";
 import { factsFor, factsForChange, query, remember, search } from "./memory.mjs";
-import { runCode } from "./run-code.mjs";
+import { executeCode } from "./execute.mjs";
 
 const fact = (more) => ({ text: "Never have more than 4 requests open.", reason: "The contract says so.", by: "integrations lead", date: "2026-01-22", appliesTo: ["contacts"], ...more });
 const folder = () => mkdtempSync(join(tmpdir(), "kit-"));
@@ -70,7 +70,7 @@ test("the file lookup follows the same folder rule", () => {
 
 test("every example in the docs runs", async () => {
   await remember(client, [fact(), fact({ text: "The sync starts at 01:00." }), fact({ text: "The partner limits requests." })]);
-  for (const d of DOCS) { const r = await runCode(d.code, api); expect([d.title, r.error]).toEqual([d.title, undefined]); expect(JSON.stringify(r.result).length).toBeGreaterThan(5); }
+  for (const d of DOCS) { const r = await executeCode(d.code, api); expect([d.title, r.error]).toEqual([d.title, undefined]); expect(JSON.stringify(r.result).length).toBeGreaterThan(5); }
 });
 test("docs are found by what an agent wants to do", () => {
   expect(searchDocs("record a decision").split("\n")[0]).toContain("Record");
@@ -78,16 +78,16 @@ test("docs are found by what an agent wants to do", () => {
   expect(searchDocs("zzz")).toContain("Topics");
 });
 test("calls can be chained and run at the same time", async () => {
-  const r = await runCode('const [id] = await world.remember({ text: "A", reason: "b", by: "c", appliesTo: ["x"] }); const [a, b] = await Promise.all([world.factsFor(["x"]), world.search("A")]); return [id === a[0].id, b.length];', api);
+  const r = await executeCode('const [id] = await world.remember({ text: "A", reason: "b", by: "c", appliesTo: ["x"] }); const [a, b] = await Promise.all([world.factsFor(["x"]), world.search("A")]); return [id === a[0].id, b.length];', api);
   expect(r).toEqual({ ok: true, result: [true, 1], calls: ["remember", "factsFor", "search"] });
 });
 test("the code can reach nothing but world", async () => {
-  for (const name of ["process", "require", "fetch", "Bun", "host", "WebSocket", "setTimeout"]) expect((await runCode(`return typeof ${name}`, api)).result).toBe("undefined");
+  for (const name of ["process", "require", "fetch", "Bun", "host", "WebSocket", "setTimeout"]) expect((await executeCode(`return typeof ${name}`, api)).result).toBe("undefined");
   for (const code of ['return await import("node:fs")', 'return world.factsFor.constructor("return process")()', 'return await world.constructor("x")', 'return await world.__proto__()'])
-    expect((await runCode(code, api)).ok).toBe(false);
+    expect((await executeCode(code, api)).ok).toBe(false);
 });
 test("errors reach the agent, and the limits hold", async () => {
-  const error = async (code, limits) => (await runCode(code, api, limits)).error;
+  const error = async (code, limits) => (await executeCode(code, api, limits)).error;
   expect(await error("return await world.remember({})")).toContain("Nothing was saved");
   expect(await error("return await world.forget()")).toContain("does not exist");
   expect(await error("return (")).toContain("SyntaxError");
@@ -97,18 +97,18 @@ test("errors reach the agent, and the limits hold", async () => {
   expect(await error('return "x".repeat(30000)')).toContain("return less");
   expect(await error('for (let i = 0; i < 9; i++) await world.search("a")', { calls: 5 })).toContain("more than 5");
   expect(await error("const a = []; while (true) a.push(new Array(1e5).fill(1))", { memory: 4e6 })).toBeTruthy();
-  expect((await runCode('try { await world.forget() } catch { return "caught" }', api)).result).toBe("caught");
-  expect((await runCode("return 1", api)).result).toBe(1);
+  expect((await executeCode('try { await world.forget() } catch { return "caught" }', api)).result).toBe("caught");
+  expect((await executeCode("return 1", api)).result).toBe(1);
 });
 test("the server offers two tools and keeps a log", async () => {
   const dir = folder(), mcp = new Client({ name: "test", version: "1" });
   await mcp.connect(new StdioClientTransport({ command: process.execPath, args: [join(import.meta.dirname, "server.mjs")], env: { ...process.env, WORLD_DIR: dir, WORLD_BACKEND: "sqlite" } }));
   const { tools } = await mcp.listTools();
-  expect(tools.map((t) => t.name)).toEqual(["search_docs", "run_code"]);
+  expect(tools.map((t) => t.name)).toEqual(["search", "execute"]);
   const call = (name, args) => mcp.callTool({ name, arguments: args });
-  expect((await call("run_code", { code: 'await world.remember({ text: "Keep it", reason: "r", by: "b", appliesTo: ["a/b.py"] }); return (await world.factsFor(["a/c.py"])).length' })).content[0].text).toBe("1");
-  expect((await call("run_code", {})).isError).toBe(true);
-  expect((await call("search_docs", { query: "save" })).content[0].text).toContain("remember");
+  expect((await call("execute", { code: 'await world.remember({ text: "Keep it", reason: "r", by: "b", appliesTo: ["a/b.py"] }); return (await world.factsFor(["a/c.py"])).length' })).content[0].text).toBe("1");
+  expect((await call("execute", {})).isError).toBe(true);
+  expect((await call("search", { query: "save" })).content[0].text).toContain("remember");
   await mcp.close();
   expect(readFileSync(join(dir, "calls.jsonl"), "utf8").trim().split("\n").length).toBe(3);
   console.log("tool descriptions:", JSON.stringify(tools).length, "characters");
