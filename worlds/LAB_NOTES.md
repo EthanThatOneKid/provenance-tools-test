@@ -127,3 +127,18 @@ they stored, plus 677 unrelated sentences from a docs site.
   freeze is `d87c4ae`.
 - **Stopped here,** as the plan says for a tie at about 3,000 facts. Looking up facts by
   the changed folder is untested.
+
+## 2026-12-31 to 2027-01-01: using Worlds properly, no paid runs
+
+- **Practice that held:** put the topic in the searched text. Search then found the rule for
+  166 of 166 changes, up from 142, at 296 facts.
+- **Practice that held:** look up facts by the changed folder, not only by words. 166 of 166
+  at 2,996 facts, up from 119. A plain file gains the same.
+- **Practice that held:** let code write the RDF. 155 of 436 imports had failed, and all 155
+  save as plain fields.
+- **Hurdle:** linking replaced rules by shared words got 2 of 5 wrong. The script now checks
+  each pair against a fixed list.
+- **Hurdle:** the replays were too slow because searches were embedded twice. They are now
+  embedded once, and the work is split by scenario.
+- **Still open:** whether agents do better with two tools than with three, and whether a
+  sub-agent records better fields. Both need paid runs.

@@ -87,3 +87,44 @@ the file was ahead on both large records. Claude Haiku 4.5, 15 runs per row, no 
 
 `results/` has every run. `bun report.mjs <workRoot> [sizes]` makes the tables, and
 `bun why.mjs <workRoot> <size>` shows where search ranks each rule.
+
+## Round 2: using Worlds properly (no agent runs yet)
+
+Round 1 stored sentences and searched them. [`worlds/kit`](../worlds/kit) uses links and
+plain fields instead, behind two MCP tools, `search_docs` and `run_code`.
+
+```bash
+python prove.py diffs > fixtures/changes.json
+bun link.mjs huge-limit            # adds links to a copy of a frozen world; one name per world
+bun topical.mjs large-limit        # the same facts, with the topic in the searched text
+bun lookup.mjs large limit         # which lookup gives the check the rule?
+bun failed.mjs <folder with runs>  # failed imports, as sent and as plain fields
+cd ../worlds && bun test kit
+```
+
+Each lookup was tried on 166 changes: 49 labelled ones and 117 that agents really made.
+
+| Lookup | Rule found, 296 facts | Rule found, 2,996 facts |
+| --- | --- | --- |
+| Worlds search, as in round 1 | 142 | 119 |
+| Worlds search, with topics in the text | 166 | not run |
+| Worlds, facts about the changed folder | 166 | 166 |
+| File, keyword search | 166 | 166 |
+| File, the same without topics | 127 | 120 |
+| File, lines about the changed folder | 166 | 166 |
+
+- **Why round 1 search missed the rule:** each line of the file names its topic, so a search
+  that includes the file name finds it. Worlds searched only the sentence, without the topic.
+- **The file gains as much from a folder lookup.** The check no longer needs the whole file:
+  about 3,000 characters do, instead of 405,000.
+- **Where only Worlds helps so far:** it leaves out replaced rules. The file lookups show the
+  old rule beside the new one.
+- **Saving:** 155 of 436 imports by agents had failed (36%). 137 of them used a short name
+  with a slash, such as `ex:decisions/300`, which Turtle doesn't allow. All 155 save as plain
+  fields.
+- **Limits:** every rule here is filed under the folder being changed, so a folder lookup
+  finds it by design. New scenarios need rules that are reachable only through a link. The
+  failed imports were replayed with their longest texts as the fields, so this shows that
+  saving works, not that agents will choose good fields. Worlds lookups were slower: about
+  0.5 to 0.8 seconds for a folder at 2,996 facts, on a busy computer, against milliseconds.
+- **The sandbox is for local tests.** It is QuickJS in WebAssembly, and has had no security review.

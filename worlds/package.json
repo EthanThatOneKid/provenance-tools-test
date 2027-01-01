@@ -9,6 +9,7 @@
     "@wazootech/worlds-sdk": "0.16.15",
     "@wazootech/worlds-sqlite": "0.16.15",
     "ai": "7",
-    "n3": "^2.13.12"
+    "n3": "^2.13.12",
+    "quickjs-emscripten": "0.32.0"
   }
 }

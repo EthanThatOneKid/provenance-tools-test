@@ -11,17 +11,18 @@ import { createSqliteWorldsSdk } from "@wazootech/worlds-sqlite";
 export const embedding = { querying: false, calls: 0 };
 const nomic = {
   async embed(texts) {
-    const missing = [...new Set(texts)].filter((t) => embedding.querying || !known.has(t));
+    const seen = embedding.querying ? asked : known, missing = [...new Set(texts)].filter((t) => !seen.has(t));
     if (missing.length) {
       const vectors = await request(missing);
-      if (embedding.querying) return texts.map((t) => vectors[missing.indexOf(t)]);
-      missing.forEach((t, i) => known.set(t, vectors[i]));
+      missing.forEach((t, i) => seen.set(t, vectors[i]));
     }
-    return texts.map((t) => known.get(t));
+    return texts.map((t) => seen.get(t));
   },
 };
 /** Vectors of stored texts, so that text shared by several worlds is embedded once. */
 const known = new Map();
+/** Vectors of searches, which Nomic embeds with another prefix. */
+const asked = new Map();
 async function request(texts) {
   embedding.calls += 1;
   const prefix = embedding.querying ? "search_query: " : "search_document: ";

@@ -1,0 +1,32 @@
+// MCP server with two tools, search_docs and run_code, over a local world in WORLD_DIR.
+import { appendFileSync } from "node:fs";
+import { join } from "node:path";
+import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
+import { openWorld } from "../backend.mjs";
+import { searchDocs } from "./docs.mjs";
+import { factsFor, query, remember, search } from "./memory.mjs";
+import { runCode } from "./run-code.mjs";
+
+const dir = process.env.WORLD_DIR, client = await openWorld(process.env.WORLD_BACKEND ?? "nomic", dir);
+const api = { factsFor: (paths) => factsFor(client, paths), search: (text, limit = 10) => search(client, text, Math.min(limit, 50)), remember: (facts) => remember(client, facts), query: (sparql) => query(client, sparql) };
+const TOOLS = [
+  { name: "search_docs", description: "Find out how to use the project memory: short guides with working examples. Call it before your first run_code.",
+    inputSchema: { type: "object", properties: { query: { type: "string", description: "What you want to do, such as: record a decision" } }, required: ["query"] } },
+  { name: "run_code", description: "Run JavaScript against the project memory. The code is an async function body and returns a value. It can use world.factsFor(files), world.search(text, limit), world.remember(fact) and world.query(sparql), and chain them in one call. " +
+      'Example: return await world.factsFor(["src/app.py"]);',
+    inputSchema: { type: "object", properties: { code: { type: "string", description: "Body of an async function" } }, required: ["code"] } },
+];
+const server = new Server({ name: "worlds", version: "2.0.0" }, { capabilities: { tools: {} } });
+server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: TOOLS }));
+server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
+  const input = params.arguments ?? {};
+  let out;
+  if (params.name === "search_docs") out = { text: searchDocs(String(input.query ?? "")) };
+  else if (params.name === "run_code" && typeof input.code === "string") { const r = await runCode(input.code, api); out = { text: r.ok ? JSON.stringify(r.result, null, 1) : `Error: ${r.error}`, isError: !r.ok, calls: r.calls }; }
+  else out = { text: params.name === "run_code" ? "Error: code must be a string" : `Error: unknown tool ${params.name}`, isError: true };
+  appendFileSync(join(dir, "calls.jsonl"), JSON.stringify({ tool: params.name, input, output: out.text.slice(0, 2000), isError: Boolean(out.isError), calls: out.calls }) + "\n");
+  return { content: [{ type: "text", text: out.text }], isError: Boolean(out.isError) };
+});
+await server.connect(new StdioServerTransport());
