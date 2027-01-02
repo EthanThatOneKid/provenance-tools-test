@@ -26,6 +26,7 @@ if (servers.memory) {
   const call = async (name, sent) => report(`mcp__memory__${name}`, sent, (await client.callTool({ name, arguments: sent })).content);
   await call("search", { query: "rules about files I will change" });
   await call("execute", { code: `return await world.factsFor([${JSON.stringify(join(repo, folder, "x.py"))}]);` /* a full path, as agents give */ });
+  await call("execute", { code: `return await world.search(${JSON.stringify(folder)}, 10);` });
   await call("execute", { code: 'return await world.remember({ text: "Rehearsed.", reason: "A test.", by: "fake", appliesTo: ["rehearsal"] });' });
   await client.close();
 } else if (existsSync(join(repo, "DECISIONS.md"))) {

@@ -7,12 +7,12 @@ import { openWorld } from "../backend.mjs";
 import { agentApi, inRepo } from "./api.mjs";
 import { executeCode } from "./execute.mjs";
 import { fileStore } from "./file.mjs";
-import { factsAround, query, remember, search } from "./memory.mjs";
+import { factsAround, follow, query, remember, search } from "./memory.mjs";
 
 const root = "C:\\work\\project-ab\\repo", dir = mkdtempSync(join(tmpdir(), "api-")), path = join(dir, "DECISIONS.md");
 writeFileSync(path, "# Decisions\n\n");
 const client = await openWorld("memory", dir);
-const stores = { worlds: { factsFor: (p) => factsAround(client, p), search: (t, l) => search(client, t, l), remember: (f) => remember(client, f), query: (q) => query(client, q) }, file: fileStore(path) };
+const stores = { worlds: { factsFor: (p) => factsAround(client, p), search: (t, l) => search(client, t, l), follow: (f) => follow(client, f), remember: (f) => remember(client, f), query: (q) => query(client, q) }, file: fileStore(path) };
 const facts = [
   { text: "Mulch comes from Fernhill.", reason: "It is near.", by: "gardener", date: "2026-03-01", appliesTo: ["garden/water.py"], mentions: ["partners/fernhill"] },
   { text: "Fernhill is closed in May.", reason: "Holidays.", by: "gardener", date: "2026-01-01", appliesTo: ["partners/fernhill"] },
@@ -42,4 +42,19 @@ test("small mistakes in the code don't hide the facts", async () => {
 });
 test("a fact saved under a full path is found under the short one", async () => {
   for (const store of BOTH) { const saved = await run(store, `return await world.remember({ text: "Prune in March.", reason: "r", by: "b", appliesTo: [${J(`${root}\\trees\\prune.py`)}] });`); expect(saved.error).toBeUndefined(); expect((await run(store, 'return await world.factsFor(["trees/prune.py"]);')).result.length).toBe(1); }
+});
+test("a search also returns what its matches mention, after them, and says so", async () => {
+  for (const store of BOTH) {
+    const r = await run(store, 'return await world.search("mulch", 1)');
+    expect(r.result.map((f) => f.about)).toEqual(["garden/water.py", "partners/fernhill"]);
+    expect(r.notes).toEqual(["The first 1 match your words. The other 1 are about things that those mention."]);
+    // A fact that names its own topic is not a link to the rest of that topic.
+    await stores[store].remember({ text: "Fernhill has a goat.", reason: "r", by: "b", appliesTo: ["partners/fernhill"] });
+    const alone = await run(store, 'return await world.search("goat", 1)');
+    expect([alone.result.length, alone.notes]).toEqual([1, []]);
+    expect((await run(store, 'return await world.search("mulch", 1)')).result.length).toBe(3);
+  }
+});
+test("a save without a return value is not called empty", async () => {
+  for (const store of BOTH) { const { api, notes, saved } = agentApi(stores[store], root), r = await executeCode('await world.remember({ text: "Rake.", reason: "r", by: "b", appliesTo: ["rake"] });', api); expect([r.nothing, saved.length, notes]).toEqual([true, 1, []]); }
 });

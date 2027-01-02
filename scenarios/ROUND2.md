@@ -68,10 +68,14 @@ Ethan chose to use Claude's guesses on 2027-01-01, before any run, so they are o
 not two. The bar for changing our minds about Worlds is the plan's own: it doesn't beat the plain
 file by at least 25 points, which is 8 of 30.
 
+These numbers were set before the second trials, which changed the tools and the wording of three
+rules. They stay as they are: a prediction that is edited after seeing runs is worth nothing.
+
 ## What this can't show
 
-- **The links are perfect.** A script wrote them. Whether agents record good links is the next
-  test, and no public claim comes before it.
+- **The links are perfect, and few.** A script wrote them, and only facts on the way to a rule have
+  one, so following a link never leads astray. Whether agents record good links is the next test,
+  and no public claim comes before it.
 - **The scenarios are ours.** One author wrote the rules, the links and the tools.
 - **Names are easy.** Each name here is a word used for nothing else, which helps `file-tools`.
   Real records have aliases and ambiguous names.
@@ -83,6 +87,8 @@ file by at least 25 points, which is 8 of 30.
 
 1. `bun test round2`, `bun test prompts`, `bun test facts`, and `bun test kit` in `worlds/` pass.
 1. `bun reach.mjs` finds the rule in every scenario, from a full Windows path, in both stores.
+1. `bun found.mjs <scenario>` passes for the five linked scenarios: a likely word search never finds
+   the rule by itself, in either store.
 1. Every scenario is rehearsed at full size with a stand-in for the model (`FAKE=learns`).
 1. `bun preflight.mjs` says "Ready". `all2.mjs` refuses to start otherwise.
 1. Three runs of `storage` without memory, since its files changed after the first three:
@@ -96,6 +102,11 @@ file by at least 25 points, which is 8 of 30.
    memory broke the rule. It failed on our tools: 4 of 4 agents took `search` for a search of the
    memory, read "No match", and looked nothing up. Both tool setups now say so and show how to
    look facts up. The trial has to be repeated.
+   **Second try, 2027-01-01:** no errors from our tools, nobody read around the setup, and the scores
+   matched. All 4 tool agents now looked before coding, but only with `world.search`, which
+   stopped at the matches, so no link was used in either store. Search now follows links too, in
+   both stores. `pickup`, `letters` and `outreach` also gave their rule to a plain word search,
+   so those rules were reworded, with the same meaning and limits. The trial has to be repeated.
    Trials don't count. A change to the setup after them means a new freeze. `report2.mjs` gives
    no decision when runs come from different versions.
 1. The runs are done in blocks that hold every setup once, so stopping early keeps them balanced.

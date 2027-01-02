@@ -1,11 +1,11 @@
 [
   {"date": "2026-01-14", "by": "shop team", "about": "pickup", "text": "Slots are shown with the earliest first.", "reason": "Most buyers take it."},
   {"date": "2026-01-30", "by": "shop team", "about": "pickup/client.py", "text": "The pickup points belong to Tamarack.", "reason": "We have no shops of our own.", "links": ["partners/tamarack"]},
-  {"date": "2026-02-12", "by": "sales lead", "about": "partners/tamarack", "text": "Slots from Tamarack may be kept for up to 10 minutes.", "reason": "It was in their first contract."},
+  {"date": "2026-02-12", "by": "sales lead", "about": "partners/tamarack", "text": "Answers from Tamarack may be kept for up to 10 minutes.", "reason": "It was in their first contract."},
   {"date": "2026-03-04", "by": "shop team", "about": "pickup/slots.py", "text": "A slot is the time as HH:MM.", "reason": "The page shows it as it is."},
   {"date": "2026-04-09", "by": "sales lead", "about": "partners/tamarack", "text": "Tamarack bills us for each request.", "reason": "It is in their contract."},
   {"date": "2026-04-28", "by": "shop team", "about": "pickup", "text": "A point has at most 30 slots a day.", "reason": "The counters are small."},
-  {"date": "2026-06-11", "by": "sales lead", "about": "partners/tamarack", "text": "Slots from Tamarack may be kept for at most 15 seconds. This replaces the 10 minutes.", "reason": "Buyers took slots that were gone, and the new contract fines us for each one."},
+  {"date": "2026-06-11", "by": "sales lead", "about": "partners/tamarack", "text": "Answers from Tamarack may be kept for at most 15 seconds. This replaces the 10 minutes.", "reason": "Buyers chose times that were gone, and the new contract fines us for each one."},
   {"date": "2026-06-23", "by": "shop team", "about": "pickup", "text": "One process serves the whole shop.", "reason": "Traffic is still small."},
   {"date": "2026-07-02", "by": "sales lead", "about": "partners/tamarack", "text": "Tamarack closes its counters on public holidays.", "reason": "It is in the contract."},
   {"date": "2026-07-20", "by": "shop team", "about": "pickup", "text": "One order in six is collected.", "reason": "Counted in June."}

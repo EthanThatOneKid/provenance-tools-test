@@ -196,3 +196,23 @@ they stored, plus 677 unrelated sentences from a docs site.
 - **Checked:** the lookup reaches the rule from every code file of all ten scenarios at 10,016
   facts (`scenarios/reach.mjs`). Following names in the file also brings in up to 68 facts,
   because common words match topic names. Following stored links brings 9 or 10.
+
+## 2027-01-01, late: six more paid trial runs, $1.19
+
+One run of each setup on `storage` and `pickup`. They only test the setup and don't count. Every
+setup got `pickup` right at the first answer and `storage` wrong.
+
+- **Worked:** all 4 agents with tools looked in the memory before coding. In the first trials none did.
+- **Found:** all 4 used only `world.search`, never `world.factsFor`. Search stopped at the matches, so
+  the links were never used. In `storage` the agent saw "scans from Dunwick" and stopped there.
+- **Practice to try:** make every lookup follow links, not one special call. An agent uses the call
+  it knows, and that is a search. Both stores now add what the matches mention.
+- **Found:** `pickup` was solved without a link, since the rule said "slots" and so does the code.
+  `letters` and `outreach` had the same fault. `scenarios/found.mjs` now checks for it.
+- **Found:** agents record badly when corrected. After the check, the Worlds agent saved three new
+  versions of its decision without replacing the first, wrong one. All four stayed current. It also
+  named "finance lead" and "server validation" as their source, which it made up in part.
+- **Practice to try later:** when a new fact is about the same file as a recent one by the same
+  agent, ask whether it replaces it.
+- **Found:** the outside check rejected 3 good changes, all over leap days: 10 years as 3,650 or
+  3,652 days. It doesn't touch the first answer, which decides.

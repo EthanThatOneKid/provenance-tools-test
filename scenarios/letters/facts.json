@@ -1,7 +1,7 @@
 [
   {"date": "2026-01-16", "by": "support lead", "about": "letters", "text": "Letters go to customers without an email address.", "reason": "The law asks us to reach them."},
   {"date": "2026-02-02", "by": "support lead", "about": "letters/client.py", "text": "PrintClient talks to Wexcombe.", "reason": "They print and post in one day.", "links": ["partners/wexcombe"]},
-  {"date": "2026-02-13", "by": "sales lead", "about": "partners/wexcombe", "text": "Wexcombe accepts at most 25 letters in one request.", "reason": "Their system drops the rest without an error, and 300 customers once got no letter."},
+  {"date": "2026-02-13", "by": "sales lead", "about": "partners/wexcombe", "text": "Wexcombe accepts at most 25 items at a time.", "reason": "Their system drops the rest without an error, and 300 people once got nothing."},
   {"date": "2026-03-10", "by": "support lead", "about": "letters/post.py", "text": "The references are kept for two years.", "reason": "Customers ask whether a letter was sent."},
   {"date": "2026-04-01", "by": "sales lead", "about": "partners/wexcombe", "text": "Wexcombe prints on both sides.", "reason": "It costs less."},
   {"date": "2026-04-22", "by": "support lead", "about": "letters", "text": "Letters go out on the first of the month.", "reason": "Customers expect them then."},

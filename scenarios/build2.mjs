@@ -8,7 +8,7 @@ import { factsOf, ROUND_1, ROUND_2, toMarkdown, toTurtle } from "./facts.mjs";
 import { importTurtle, linksFor, mentionsFor, replacesLink } from "../worlds/kit/memory.mjs";
 
 const PAIRS = [["Failed webhooks are", "Webhooks now"], ["Session cookies last", "Session cookies follow"], ["Product pages are cached", "Product pages follow"], ["Label requests run one", "Label requests may"],
-  ["Slots from Tamarack may be kept for up to 10", "Slots from Tamarack may be kept for at most"]];
+  ["Answers from Tamarack may be kept for up to 10", "Answers from Tamarack may be kept for at most"]];
 const id = (i) => `<https://example.org/decisions/${i + 1}>`;
 for (const size of process.argv.slice(2)) for (const scenario of process.env.ROUND === "1" ? ROUND_1 : ROUND_2) {
   const dir = join(import.meta.dirname, "fixtures", `${size}-${scenario}`), world = join(dir, "linked"), facts = factsOf(scenario, size);

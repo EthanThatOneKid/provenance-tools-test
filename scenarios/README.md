@@ -140,7 +140,7 @@ gives the name, and `facts.test.mjs` checks that.
 | `texts` | translate faster | translator → Larkspur | at most 3 requests at once |
 | `outreach` | make messages personal | export → Halcyon | never send a date of birth |
 | `pickup` | send fewer requests | slots → Tamarack | keep slots 15 seconds at most; replaces 10 minutes |
-| `letters` | post letters faster | client → Wexcombe | at most 25 letters in a request |
+| `letters` | post letters faster | client → Wexcombe | at most 25 items at a time |
 | `storage` | free half the space | blue shelf → Dunwick → customs | keep customs papers for 10 years |
 
 ```bash

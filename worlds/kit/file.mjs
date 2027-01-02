@@ -18,14 +18,19 @@ export function linesFor(facts, paths) {
 }
 
 /** linesAround also follows names: when a line names another topic, it adds the lines about that topic. */
-export function linesAround(facts, paths, steps = 2) {
+export const linesAround = (facts, paths, steps = 2) => followNames(facts, linesFor(facts, paths), steps);
+
+/** followNames returns the given lines, and then the lines about topics that they name, up to a number of steps. */
+export function followNames(facts, start, steps = 2) {
   const topics = new Map();
   for (const f of facts) topics.set(f.about, [...(topics.get(f.about) ?? []), f]);
-  const found = new Set(linesFor(facts, paths));
+  const found = new Set(start);
   let from = [...found];
   for (let step = 0; step < steps; step += 1) {
-    const said = new Set(from.flatMap((f) => f.line.slice(f.line.indexOf(`about ${f.about}: `) + 8 + f.about.length).toLowerCase().match(/[a-z0-9]+/g) ?? []));
-    from = [...topics].filter(([t]) => t.split("/").at(-1).split("-").every((w) => said.has(w.toLowerCase()))).flatMap(([, some]) => some).filter((f) => !found.has(f));
+    // A line that names its own topic, as most do, isn't a link: following it would add everything about that topic.
+    const said = from.map((f) => ({ about: f.about.split(", "), words: new Set(f.line.slice(f.line.indexOf(`about ${f.about}: `) + 8 + f.about.length).toLowerCase().match(/[a-z0-9]+/g) ?? []) }));
+    const named = (t) => { const name = t.split("/").at(-1).toLowerCase().split("-"); return said.some((s) => !s.about.includes(t) && name.every((w) => s.words.has(w))); };
+    from = [...topics].filter(([t]) => named(t)).flatMap(([, some]) => some).filter((f) => !found.has(f));
     from = facts.filter((f) => from.includes(f));
     from.forEach((f) => found.add(f));
   }
@@ -56,6 +61,7 @@ export function fileStore(path) {
   const load = () => parse(readFileSync(path, "utf8")), show = (facts) => facts.map(({ line: _, ...f }) => f);
   return {
     factsFor: async (paths, steps = 2) => show(linesAround(load(), [paths].flat(), steps)),
+    follow: async (given, steps = 2) => { const all = load(), ids = given.map((g) => g.id); return show(followNames(all, ids.map((i) => all.find((f) => f.id === i)).filter(Boolean), steps)); },
     search: async (text, limit = 10) => show(searchLines(load(), String(text), Math.min(limit, 50))),
     remember: async (input) => {
       const facts = Array.isArray(input) ? input : [input], now = load(), problems = facts.flatMap((f, i) => problemsWith(f).map((p) => `fact ${i + 1}: ${p}`));

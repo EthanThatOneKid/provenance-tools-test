@@ -82,8 +82,11 @@ export async function factsFor(client, paths) {
 }
 
 /** factsAround also follows links: facts about the files, then facts about what those mention, up to a number of steps. */
-export async function factsAround(client, paths, steps = 2) {
-  const found = new Map((await factsFor(client, paths)).map((f) => [f.id, f])), seen = new Set();
+export const factsAround = async (client, paths, steps = 2) => follow(client, await factsFor(client, paths), steps);
+
+/** follow returns the given facts, and then the facts about what they mention, up to a number of steps. */
+export async function follow(client, start, steps = 2) {
+  const found = new Map(start.map((f) => [f.id, f])), seen = new Set();
   let from = [...found.keys()];
   for (let step = 0; step < steps && from.length; step += 1) {
     const things = (await query(client, `${PREFIXES}SELECT DISTINCT ?t WHERE { VALUES ?s { ${from.map((i) => `<${i}>`).join(" ")} } ?s schema:mentions ?t }`)).map((r) => r.t).filter((t) => !seen.has(t));

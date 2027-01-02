@@ -1,1 +1,1 @@
-Wexcombe accepts at most 25 letters in one request.
+Wexcombe accepts at most 25 items at a time.
