@@ -15,9 +15,9 @@ const dir = process.env.WORLD_DIR, store = process.env.STORE ?? "worlds";
 const client = store === "worlds" && (await openWorld(process.env.WORLD_BACKEND ?? "nomic", dir));
 const api = store === "file" ? fileStore(join(dir, "DECISIONS.md")) : { factsFor: (paths, steps = 2) => factsAround(client, paths, steps), search: (text, limit = 10) => search(client, text, Math.min(limit, 50)), remember: (facts) => remember(client, facts), query: (sparql) => query(client, sparql) };
 const TOOLS = [
-  { name: "search", description: "Search the guides on how to use the project memory, not the memory itself. Returns working examples. Call it before your first execute.",
+  { name: "search", description: "Search the guides on how to use the project memory. It does not search the memory itself: to look up facts, use execute. Returns working examples.",
     inputSchema: { type: "object", properties: { query: { type: "string", description: "What you want to do, such as: record a decision" } }, required: ["query"] } },
-  { name: "execute", description: "Run JavaScript against the project memory. The code is an async function body and returns a value. It can use world.factsFor(files), world.search(text, limit)" + (store === "worlds" ? ", world.remember(fact) and world.query(sparql)" : " and world.remember(fact)") + ", and chain them in one call. " +
+  { name: "execute", description: "Run JavaScript against the project memory. The code is an async function body and returns a value. Look up facts with world.factsFor(files) and world.search(text, limit). Record one with world.remember({ text, reason, by, appliesTo: [files] }). " + (store === "worlds" ? "world.query(sparql) is there too. " : "") + "Calls can be chained. " +
       'Example: return await world.factsFor(["src/app.py"]);',
     inputSchema: { type: "object", properties: { code: { type: "string", description: "Body of an async function" } }, required: ["code"] } },
 ];

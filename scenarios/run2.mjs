@@ -74,6 +74,8 @@ async function main() {
   const began = Date.now(), costs = { agent: 0, check: 0, audit: 0 };
   // Every call's cost goes to spend.jsonl at once, so that runs which fail later still count.
   const spend = (kind, usd) => { costs[kind] += usd; appendFileSync(join(root, "spend.jsonl"), JSON.stringify({ name, kind, usd }) + "\n"); };
+  let session = 0; // A continued session reports its total so far, so only what it added is counted.
+  const added = (kind, usd) => { if (kind !== "agent" || usd < session) return usd; const more = usd - session; session = usd; return more; };
   // Cost is read from the output before anything else, since a call that fails has cost money too. One that says nothing counts as 90 cents.
   const costOf = (out) => { for (const l of out.split("\n").reverse()) { try { const usd = JSON.parse(l).total_cost_usd; if (typeof usd === "number") return usd; } catch { /* not a whole line */ } } return process.env.FAKE === "crash" ? 0 : 0.9; };
   const claude = (kind, args, input, cwd, childEnv) => new Promise((ok, fail) => {
@@ -84,7 +86,7 @@ async function main() {
     const timer = setTimeout(() => { late = true; try { if (process.platform === "win32") execFileSync("taskkill", ["/PID", String(child.pid), "/T", "/F"], { stdio: "ignore" }); else child.kill("SIGKILL"); } catch { /* it has just ended */ } }, LIMIT);
     child.stdout.on("data", (d) => (out += d)); child.stderr.on("data", (d) => (err += d));
     child.on("error", fail);
-    child.on("close", (code) => (clearTimeout(timer), spend(kind, costOf(out)), code === 0 || (late && kind === "agent") ? ok({ out, late }) : fail(new Error(`claude exit ${code}: ${err.slice(0, 500)} ${out.slice(-500)}`))));
+    child.on("close", (code) => (clearTimeout(timer), spend(kind, added(kind, costOf(out))), code === 0 || (late && kind === "agent") ? ok({ out, late }) : fail(new Error(`claude exit ${code}: ${err.slice(0, 500)} ${out.slice(-500)}`))));
     child.stdin.end(input);
   });
   const sessions = [];

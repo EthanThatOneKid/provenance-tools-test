@@ -48,14 +48,14 @@ the file was ahead on both large records. Claude Haiku 4.5, 15 runs per row, no 
 | --- | --- | --- | --- | --- |
 | 10 | file | 12 | 1 | $0.08 |
 | 10 | Worlds | 10 | 2 | $0.12 |
-| 10 | file, checked | 14 | 0 | $0.15 |
-| 10 | Worlds, checked | 13 | 1 | $0.19 |
+| 10 | file, checked | 14 | 0 | $0.12 |
+| 10 | Worlds, checked | 13 | 1 | $0.15 |
 | 296 | file | 10 | 2 | $0.13 |
 | 296 | Worlds | 7 | 6 | $0.12 |
-| 296 | file, checked | 12 | 0 | $0.26 |
-| 296 | Worlds, checked | 8 | 3 | $0.27 |
-| 2,996 | file, checked | 13 | 0 | $0.72 |
-| 2,996 | Worlds, checked | 10 | 3 | $0.45 |
+| 296 | file, checked | 12 | 0 | $0.20 |
+| 296 | Worlds, checked | 8 | 3 | $0.20 |
+| 2,996 | file, checked | 13 | 0 | $0.62 |
+| 2,996 | Worlds, checked | 10 | 3 | $0.28 |
 
 - **The rule for deciding:** a side wins if, on the largest record, it finishes at least
   15 points more, is ahead in at least 3 scenarios, and breaks no more rules. The file
@@ -162,6 +162,8 @@ runs have to be repeated.
 **A flaw in round 1, found on 2027-01-01:** Claude Code hid the Worlds tools until the agent
 searched for them, and 15 of 16 agents in the largest Worlds test did so first. The file setups
 had no such step. How much it changed the results is unknown.
+
+**Costs corrected on 2027-01-01:** checked runs had counted earlier sessions twice.
 
 **Which lookup finds the rule?** Each was tried on the 50 labelled changes:
 

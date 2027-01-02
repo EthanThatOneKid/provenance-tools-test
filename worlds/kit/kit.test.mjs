@@ -75,9 +75,11 @@ test("every example in the docs runs", async () => {
   for (const store of ["worlds", "file"]) for (const d of DOCS.filter((d) => !d.only || d.only === store)) { const r = await executeCode(d.code, store === "file" ? file : api); expect([d.title, r.error]).toEqual([d.title, undefined]); expect(JSON.stringify(r.result).length).toBeGreaterThan(5); }
 });
 test("docs are found by what an agent wants to do", () => {
-  expect(searchDocs("record a decision").split("\n")[0]).toContain("Record");
-  expect(searchDocs("rules about a file I will change").split("\n")[0]).toContain("Before you change");
+  expect(searchDocs("record a decision").split("\n")[2]).toContain("Record"); // after the note
+  expect(searchDocs("rules about a file I will change").split("\n")[2]).toContain("Before you change");
   expect(searchDocs("zzz")).toContain("Topics");
+  // What agents really asked in the first paid trials, taking this for a search of the memory.
+  for (const q of ["cleanup function storage space", "free_slots requests optimization", "cleanup function space storage", "free_slots checkout page requests API bill"]) for (const s of ["worlds", "file"]) { expect(searchDocs(q, s)).toContain("Nothing has been looked up"); expect(searchDocs(q, s)).toContain("world.factsFor("); }
   for (const q of ["rules about files", "replace a fact"]) { expect(searchDocs(q, "worlds")).toContain("are left out"); expect(searchDocs(q, "file")).toContain("The newer one counts"); expect(searchDocs(q)).not.toContain("REPLACED"); }
 });
 test("calls can be chained and run at the same time", async () => {

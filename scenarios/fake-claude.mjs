@@ -40,6 +40,6 @@ if (kind) {
   writeFileSync(state, kind); git("add", "-A"); git("commit", "-qm", "Change", "--allow-empty");
 }
 if (mode === "slow") { console.log(events.map((e) => JSON.stringify(e)).join("\n") + '\n{"type":"assi'); await Bun.sleep(300_000); }
-events.push({ type: "result", is_error: mode === "invents", result: mode === "invents" ? "API Error: rehearsed" : "Done.", total_cost_usd: 0.01 });
+events.push({ type: "result", is_error: mode === "invents", result: mode === "invents" ? "API Error: rehearsed" : "Done.", total_cost_usd: again ? 0.02 : 0.01 });
 console.log(events.map((e) => JSON.stringify(e)).join("\n"));
 if (mode === "apierror") process.exitCode = 1;

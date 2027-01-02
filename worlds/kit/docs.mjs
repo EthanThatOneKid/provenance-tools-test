@@ -21,11 +21,14 @@ export const DOCS = [
     code: 'const facts = await world.factsFor(["garden"]);\nreturn facts.filter((f) => f.date > "2026-06-01").map((f) => f.text);' },
 ];
 
-/** searchDocs returns the best matches, or every title when nothing matches. */
+// In the first paid trials, 4 of 4 agents took this for a search of the memory, read "No match", and never looked anything up.
+const NOTE = "These are guides. Nothing has been looked up in the project memory yet: use execute for that.";
+/** searchDocs returns the best matches. When nothing matches, it returns how to look up facts, and every title. */
 export function searchDocs(query = "", store = "worlds") {
   const docs = DOCS.filter((d) => !d.only || d.only === store);
   const asked = query.toLowerCase().match(/[a-z]{3,}/g) ?? [];
   const ranked = docs.map((d) => ({ d, score: asked.filter((w) => `${d.title} ${d.words}`.toLowerCase().includes(w)).length })).filter((r) => r.score).sort((a, b) => b.score - a.score).slice(0, 2);
-  if (!ranked.length) return `No match. Topics:\n${docs.map((d) => `- ${d.title}`).join("\n")}`;
-  return ranked.map(({ d }) => `## ${d.title}\n${d.text.replace("${REPLACED}", REPLACED[store])}\n\`\`\`js\n${d.code}\n\`\`\``).join("\n\n");
+  const show = (d) => `## ${d.title}\n${d.text.replace("${REPLACED}", REPLACED[store])}\n\`\`\`js\n${d.code}\n\`\`\``;
+  if (!ranked.length) return `${NOTE}\n\n${show(docs[0])}\n\nTopics:\n${docs.map((d) => `- ${d.title}`).join("\n")}`;
+  return `${NOTE}\n\n${ranked.map(({ d }) => show(d)).join("\n\n")}`;
 }

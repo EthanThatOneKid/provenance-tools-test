@@ -170,3 +170,17 @@ they stored, plus 677 unrelated sentences from a docs site.
   counts as not finished.
 - **Still open:** do agents record good links themselves? Does a sub-agent record better? Do names
   with aliases break following names in a plain file?
+
+## 2027-01-01, evening: nine paid trial runs, $1.06
+
+- **Found:** every first answer broke the rule, in all three setups (0 of 2 each). These runs
+  only test the setup and don't count.
+- **Cause, both tool setups:** agents took `search` for a search of the memory. It searches the
+  guides, so it said "No match", and 4 of 4 went on without looking anything up.
+- **Cause, plain file:** the agent's keyword search showed "scans from Dunwick", and it didn't
+  ask who Dunwick is. That is the behavior this round is about.
+- **Practice to try:** when a guide search finds nothing, show how to look up facts, and say that
+  nothing has been looked up yet. Put the fields of `remember` in the tool's description, since
+  4 of 4 first guessed them wrong.
+- **Correction:** a continued session reports its total so far, and we added those totals up.
+  Costs of round 1 runs with more than one session were too high.

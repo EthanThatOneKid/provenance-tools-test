@@ -91,6 +91,10 @@ file by at least 25 points, which is 8 of 30.
    `SCENARIO=storage,pickup BLOCKS=1 bun all2.mjs <trial folder> 7`. We read them line by line.
    They pass if the memory tools start, the scores match what a person reads, nobody reads around
    the setup, and no error comes from our tools. Who did better is not a reason to change anything.
+   **First try, 2027-01-01:** the scores matched what a person read, and all three runs without
+   memory broke the rule. It failed on our tools: 4 of 4 agents took `search` for a search of the
+   memory, read "No match", and looked nothing up. Both tool setups now say so and show how to
+   look facts up. The trial has to be repeated.
    Trials don't count. A change to the setup after them means a new freeze. `report2.mjs` gives
    no decision when runs come from different versions.
 1. The runs are done in blocks that hold every setup once, so stopping early keeps them balanced.

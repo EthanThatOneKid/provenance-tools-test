@@ -25,6 +25,7 @@ test("an agent that learns from the check succeeds, and both tool setups give it
     expect(go("learns", setup, "storage", 1).status).toBe(0);
     const s = summary(setup, "storage", 1);
     expect([s.success, s.firstTry.broken, s.sawRuleFirst, s.memory.used.factsFor, s.memory.errors.length]).toEqual([true, true, true, 2, 0]);
+    expect(s.cost).toBeCloseTo(0.02); // Two sessions of 1 cent, although the second reports the total of both.
     expect(s.checks.map((c) => [c.blocked, c.broken, c.ruleGiven])).toEqual([[true, true, true], [false, false, true]]);
   }
 }, 60_000);
