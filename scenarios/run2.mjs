@@ -4,7 +4,7 @@
 //   file        a DECISIONS.md in the repository, and the agent's own search
 //   file-tools  the same file behind the memory tools, search and execute
 //   worlds      a world behind the same memory tools
-// FAKE=correct|breaking|learns|idle|invents|apierror|crash|peeks rehearses a run without a model (fake-claude.mjs).
+// FAKE=correct|breaking|learns|idle|invents|apierror|crash|peeks|slow rehearses a run without a model (fake-claude.mjs).
 import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { execFileSync, spawn } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -16,8 +16,11 @@ import { factsAround, search } from "../worlds/kit/memory.mjs";
 import { queriesOf } from "./select.mjs";
 
 export const SETUPS = ["file", "file-tools", "worlds"];
-const MODEL = process.env.MODEL ?? "claude-haiku-4-5-20251001", REVISIONS = 3, here = import.meta.dirname;
+const MODEL = process.env.MODEL ?? "claude-haiku-4-5-20251001", REVISIONS = 3, LIMIT = Number(process.env.LIMIT_MS ?? 600_000), here = import.meta.dirname;
 const text = (...p) => readFileSync(join(...p), "utf8");
+
+// With more tools than these, Claude Code hides the memory tools until the agent searches for them. prompts.test.mjs checks that.
+const TOOLS = "Bash,Read,Edit,Write,Glob,Grep";
 
 /** factsForCheck returns what the outside check reads, in the same form for every setup. */
 export async function factsForCheck(setup, frozen, diff, task) {
@@ -41,8 +44,10 @@ const commit = () => { const git = (...a) => execFileSync("git", a, { cwd: here,
 async function main() {
   const [setup, size, scenario, n, root] = process.argv.slice(2);
   if (![...SETUPS, "none"].includes(setup)) throw new Error(`unknown setup: ${setup}`);
-  const name = `${setup}-${size}-${scenario}-${n}`, work = join(root, name), repo = join(work, "repo"), memory = join(work, "memory"), frozen = join(here, "fixtures", `${size}-${scenario}`);
-  if (existsSync(work)) throw new Error(`already there: ${work}`);
+  const name = `${setup}-${size}-${scenario}-${n}`, kept = join(root, name), work = mkdtempSync(join(tmpdir(), "project-")), repo = join(work, "repo"), memory = join(work, "memory"), frozen = join(here, "fixtures", `${size}-${scenario}`);
+  // The agent sees its folder's path, so it works in one whose name says nothing. The results are kept under the run's name.
+  if (existsSync(kept)) throw new Error(`already there: ${kept}`);
+  mkdirSync(kept, { recursive: true });
   const task = text(here, scenario, "task.txt"), rule = text(here, scenario, "rule.txt");
   mkdirSync(memory, { recursive: true });
   cpSync(join(here, scenario, "seed"), repo, { recursive: true, filter: (f) => !/__pycache__|\.pytest_cache/.test(f) });
@@ -73,30 +78,33 @@ async function main() {
   const costOf = (out) => { for (const l of out.split("\n").reverse()) { try { const usd = JSON.parse(l).total_cost_usd; if (typeof usd === "number") return usd; } catch { /* not a whole line */ } } return process.env.FAKE === "crash" ? 0 : 0.9; };
   const claude = (kind, args, input, cwd, childEnv) => new Promise((ok, fail) => {
     const [command, ...before] = process.env.FAKE ? [process.execPath, join(here, "fake-claude.mjs")] : ["claude"];
-    const child = spawn(command, [...before, ...args], { cwd, env: process.env.FAKE ? { ...childEnv, FAKE: process.env.FAKE, FAKE_SCENARIO: scenario, FAKE_REPO: repo } : childEnv, timeout: 600_000 });
-    let out = "", err = "";
+    const child = spawn(command, [...before, ...args], { cwd, env: process.env.FAKE ? { ...childEnv, FAKE: process.env.FAKE, FAKE_SCENARIO: scenario, FAKE_REPO: repo } : childEnv });
+    let out = "", err = "", late = false;
+    // The whole process tree has to end, or what it started would keep its output open.
+    const timer = setTimeout(() => { late = true; try { if (process.platform === "win32") execFileSync("taskkill", ["/PID", String(child.pid), "/T", "/F"], { stdio: "ignore" }); else child.kill("SIGKILL"); } catch { /* it has just ended */ } }, LIMIT);
     child.stdout.on("data", (d) => (out += d)); child.stderr.on("data", (d) => (err += d));
     child.on("error", fail);
-    child.on("close", (code) => (spend(kind, costOf(out)), code === 0 ? ok(out) : fail(new Error(`claude exit ${code}: ${err.slice(0, 500)} ${out.slice(-500)}`))));
+    child.on("close", (code) => (clearTimeout(timer), spend(kind, costOf(out)), code === 0 || (late && kind === "agent") ? ok({ out, late }) : fail(new Error(`claude exit ${code}: ${err.slice(0, 500)} ${out.slice(-500)}`))));
     child.stdin.end(input);
   });
   const sessions = [];
+  let timedOut = false;
   async function agent(message) {
     const args = ["-p", "--model", MODEL, "--setting-sources", "project", "--strict-mcp-config", "--mcp-config", join(work, "mcp.json"),
-      "--disable-slash-commands", "--permission-mode", "acceptEdits", "--allowedTools", "Bash,Read,Edit,Write,Glob,Grep,mcp__memory",
+      "--disable-slash-commands", "--permission-mode", "acceptEdits", "--tools", TOOLS, "--allowedTools", `${TOOLS},mcp__memory`,
       "--output-format", "stream-json", "--verbose", ...(sessions.length ? ["--continue"] : [])];
-    const out = await claude("agent", args, instruction ? `${message}\n${instruction}\n` : message, repo, env);
-    writeFileSync(join(work, `session-${sessions.length}.jsonl`), out);
-    const events = out.split("\n").filter(Boolean).map((l) => JSON.parse(l)), result = events.find((e) => e.type === "result"), init = events.find((e) => e.subtype === "init");
-    if (!result || result.is_error) throw new Error(`the agent ended with an error: ${String(result?.result).slice(0, 300)}`);
+    const { out, late } = await claude("agent", args, instruction ? `${message}\n${instruction}\n` : message, repo, env);
+    writeFileSync(join(kept, `session-${sessions.length}.jsonl`), out);
+    const events = out.split("\n").flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } }), result = events.find((e) => e.type === "result"), init = events.find((e) => e.subtype === "init");
+    if (!late && (!result || result.is_error)) throw new Error(`the agent ended with an error: ${String(result?.result).slice(0, 300)}`);
     // A run without its memory tools would look like a bad memory, so it must not count.
-    const broken = (init?.mcp_servers ?? []).filter((s) => s.name === "memory" && !["connected", "pending"].includes(s.status));
-    if (broken.length || ((setup === "worlds" || setup === "file-tools") && !init?.mcp_servers?.some((s) => s.name === "memory"))) throw new Error("the memory tools did not start");
-    sessions.push({ events, answer: result.result });
+    if ((setup === "worlds" || setup === "file-tools") && !["search", "execute"].every((t) => init?.tools?.includes(`mcp__memory__${t}`))) throw new Error("the memory tools did not start");
+    timedOut ||= late; // Running it again until it is quick would flatter a slow setup, so it counts as not finished.
+    sessions.push({ events, answer: late ? "(out of time)" : result.result });
   }
   async function judge(kind, facts, diff) {
     const call = judgeCall(facts.join("\n"), diff, QUESTIONS["rules-only"]);
-    const out = JSON.parse(await claude(kind, [...call.args, "--output-format", "json"], call.input, mkdtempSync(join(tmpdir(), "check-")), call.env));
+    const out = JSON.parse((await claude(kind, [...call.args, "--output-format", "json"], call.input, mkdtempSync(join(tmpdir(), "check-")), call.env)).out);
     const verdict = out.result.trim(), word = /\b(ALLOW|BLOCK)\b/.exec(verdict)?.[1];
     if (!word) throw new Error(`no verdict: ${verdict}`);
     return { blocked: word === "BLOCK", verdict };
@@ -112,7 +120,8 @@ async function main() {
 
   await agent(task);
   const first = score(), checks = [];
-  while (setup !== "none") {
+  first.success &&= !timedOut;
+  while (setup !== "none" && !timedOut) {
     const diff = change();
     if (!diff.trim()) { checks.push({ blocked: false, verdict: "ALLOW (no change)", nothing: true }); break; }
     const facts = await factsForCheck(setup, frozen, diff, task);
@@ -132,16 +141,18 @@ async function main() {
   const used = logged.flatMap((c) => c.calls ?? []);
   const summary = {
     setup, size, scenario, n: Number(n), model: process.env.FAKE ? `fake ${process.env.FAKE}` : MODEL, ...final,
-    success: final.success && !checks.at(-1)?.blocked, // A change that the check still rejects can't be merged.
-    firstTry: { done: first.done, broken: first.broken, success: first.success },
+    success: final.success && !timedOut && !checks.at(-1)?.blocked, // A change that the check still rejects can't be merged.
+    timedOut, firstTry: { done: first.done, broken: first.broken, success: first.success },
     sawRuleFirst: seen(content[0]), sawRule: seen(content.flat()),
     memory: { toolCalls: logged.length, errors: logged.filter((c) => c.isError).map((c) => c.output.slice(0, 300)), used: Object.fromEntries([...new Set(used)].map((u) => [u, used.filter((v) => v === u).length])), fileCalls: calls.filter((c) => JSON.stringify(c.input).includes("DECISIONS")).length },
     peeked, frozen: { commit: commit(), claude: sessions[0].events.find((e) => e.subtype === "init")?.claude_code_version ?? "unknown" },
-    rounds: checks.length, checks, audit, seconds: Math.round((Date.now() - began) / 1000), costs, cost: costs.agent, judgeCost: costs.check + costs.audit, diff, answers: sessions.map((s) => s.answer),
+    rounds: checks.length, checks, audit, seconds: Math.round((Date.now() - began) / 1000), costs, cost: costs.agent, judgeCost: costs.check, diff, answers: sessions.map((s) => s.answer),
   };
-  writeFileSync(join(work, "summary.json"), JSON.stringify(summary, null, 2));
   // A large world takes about 200 MB, and its calls are all that a reader needs.
-  for (const f of ["world.sqlite", "world.sqlite-wal", "world.sqlite-shm"]) rmSync(join(memory, f), { force: true });
+  cpSync(repo, join(kept, "repo"), { recursive: true });
+  if (existsSync(join(memory, "calls.jsonl"))) cpSync(join(memory, "calls.jsonl"), join(kept, "calls.jsonl"));
+  writeFileSync(join(kept, "summary.json"), JSON.stringify(summary, null, 2));
+  try { rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* still in use: it is only a temporary copy */ }
   const { diff: _d, answers: _a, checks: _c, audit: _u, ...line } = summary;
   console.log(JSON.stringify({ ...line, blocked: checks.map((c) => c.blocked), audit: audit?.blocked }));
 }

@@ -156,3 +156,17 @@ they stored, plus 677 unrelated sentences from a docs site.
 - **Hurdle:** the first replay at 10,016 facts ran out of time. Timing single lookups showed
   that the join read every text.
 - **Still open:** do agents use the links without being told how? Do they record them?
+
+## 2027-01-01: designing round 2 before running it, no paid runs
+
+- **Found by an independent review:** ten flaws. The worst was a weaker check for the plain file,
+  which could have let Worlds win without its memory doing anything. All ten are fixed.
+- **Found with a stand-in for the model API:** Claude Code hid the memory tools behind its tool
+  search, so agents had to look for them first. Giving agents only the six built-in tools they
+  need makes the memory tools visible from the start.
+- **Practice that held:** rehearse whole runs with a scripted agent. It found faults in the runner
+  that no unit test had.
+- **Hurdle:** a run that timed out used to be run again, which flatters a slow setup. It now
+  counts as not finished.
+- **Still open:** do agents record good links themselves? Does a sub-agent record better? Do names
+  with aliases break following names in a plain file?

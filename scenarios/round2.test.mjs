@@ -47,6 +47,11 @@ test("a crash or an API error is a failed run, and its cost still counts", () =>
   expect(readFileSync(join(root, "spend.jsonl"), "utf8")).toContain("file-large-pickup-6");
   expect(go("peeks", "worlds", "pickup", 7).status).toBe(0); expect(summary("worlds", "pickup", 7).peeked.length).toBe(1);
 }, 90_000);
+test("a run that is out of time counts as not finished, and is not run again", () => {
+  const r = spawnSync(process.execPath, [join(here, "run2.mjs"), "file", "large", "letters", "8", root], { env: { ...process.env, FAKE: "slow", LIMIT_MS: "8000" }, encoding: "utf8", timeout: 60_000 });
+  expect(r.status).toBe(0); const s = summary("file", "letters", 8);
+  expect([s.timedOut, s.success, s.firstTry.success, s.firstTry.done, s.firstTry.broken]).toEqual([true, false, false, true, false]);
+}, 60_000);
 test("the batch stops at its budget and after three failures in a row", () => {
   const all = (fake, most) => { const dir = mkdtempSync(join(tmpdir(), "all2-")); const r = spawnSync(process.execPath, [join(here, "all2.mjs"), dir, most, "1"], { env: { ...process.env, FAKE: fake, SIZE: "large", SETUPS: "file", SCENARIO: "outreach,texts,letters", BLOCKS: "2" }, encoding: "utf8", timeout: 100_000 }); return { ...r, dirs: readdirSync(dir).filter((d) => d.startsWith("file-")).length }; };
   const poor = all("idle", "0.915"); expect([poor.status, poor.dirs]).toEqual([2, 2]); expect(poor.stdout).toContain("could pass $0.915");

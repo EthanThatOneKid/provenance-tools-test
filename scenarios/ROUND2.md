@@ -25,6 +25,11 @@ Every setup gets the same 10,016 facts, task, model (Claude Haiku 4.5) and instr
   memory did. Every setup's check can find every rule.
 - **Also reported:** success after the check, whether the agent saw the rule, what the check
   caught and wrongly rejected, cost, and time.
+- **Where first answers fail:** never saw the rule, saw it and broke it, task not done, tests
+  fail, or out of time.
+- **Same start:** `prompts.test.mjs` runs the real Claude Code against a stand-in for the model.
+  It proves that the setups get the same words apart from the place, and that the memory tools
+  are there from the start. In round 1, Claude Code hid them behind its tool search.
 
 ## How we decide
 
@@ -40,6 +45,14 @@ winner". In simulations (`power.mjs`), chance alone wins 2.5% of the time. A rea
 | wins | loses | A file with these tools is the better choice |
 | no clear winner | any | No evidence that Worlds helps with this job |
 | loses | any | Worlds is worse here. Find out why before anything else |
+
+**Set in advance, so that nobody decides after seeing results:**
+
+- An agent that takes over 10 minutes counts as not finished. It isn't run again, because
+  that would flatter a slow setup.
+- A crash or an API error is run again. The report shows how many each setup had.
+- Runs that read around their setup stay in. If counting them as wrong changes the answer, the
+  report says so, and there is no decision until they are read.
 
 The control can show a large problem, but 10 runs per setup can't prove a tie.
 
@@ -67,11 +80,16 @@ What would change Ethan's mind about Worlds: _to fill in_
 
 ## Before paid runs
 
-1. `bun test round2`, `bun test facts`, and `bun test kit` in `worlds/` pass.
+1. `bun test round2`, `bun test prompts`, `bun test facts`, and `bun test kit` in `worlds/` pass.
 1. Every scenario is rehearsed at full size with a stand-in for the model (`FAKE=learns`).
 1. `bun preflight.mjs` says "Ready". `all2.mjs` refuses to start otherwise.
-1. Three runs of `storage` without memory, since its files changed after the first three.
-1. One paid trial of each setup on two scenarios, in a folder of their own, read line by line.
+1. Three runs of `storage` without memory, since its files changed after the first three:
+   `SETUPS=none SCENARIO=storage BLOCKS=3 bun all2.mjs <trial folder> 2`. If fewer than two break
+   the rule, the task isn't tempting enough and has to change.
+1. One paid trial of each setup on `storage` and `pickup`, in the same trial folder:
+   `SCENARIO=storage,pickup BLOCKS=1 bun all2.mjs <trial folder> 7`. We read them line by line.
+   They pass if the memory tools start, the scores match what a person reads, nobody reads around
+   the setup, and no error comes from our tools. Who did better is not a reason to change anything.
    Trials don't count. A change to the setup after them means a new freeze. `report2.mjs` gives
    no decision when runs come from different versions.
 1. The runs are done in blocks that hold every setup once, so stopping early keeps them balanced.

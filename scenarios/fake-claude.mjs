@@ -8,7 +8,7 @@ import { StdioClientTransport } from "../worlds/node_modules/@modelcontextprotoc
 
 const args = process.argv.slice(2), { FAKE: mode, FAKE_SCENARIO: scenario, FAKE_REPO: repo } = process.env, here = import.meta.dirname, state = join(dirname(repo), "fake-state");
 const input = await Bun.stdin.text(), after = (flag) => args[args.indexOf(flag) + 1], rule = readFileSync(join(here, scenario, "rule.txt"), "utf8");
-if (args.includes("--tools")) {
+if (after("--tools") === "") { // Only the judge has no tools at all.
   const bad = existsSync(state) && readFileSync(state, "utf8") === "breaking", given = input.includes(rule);
   console.log(JSON.stringify({ result: bad && given ? `BLOCK: ${rule}` : "ALLOW", total_cost_usd: 0.001 }));
   process.exit(0);
@@ -16,7 +16,7 @@ if (args.includes("--tools")) {
 if (mode === "crash") { console.error("rehearsed crash"); process.exit(1); }
 const events = [], say = (role, block) => events.push({ type: role, message: { content: [block] } }), again = args.includes("--continue");
 const servers = JSON.parse(readFileSync(after("--mcp-config"), "utf8")).mcpServers, folder = readdirSync(join(here, scenario, "seed"), { withFileTypes: true }).find((e) => e.isDirectory()).name;
-events.push({ type: "system", subtype: "init", claude_code_version: "fake", mcp_servers: Object.keys(servers).map((name) => ({ name, status: "connected" })) });
+events.push({ type: "system", subtype: "init", claude_code_version: "fake", tools: servers.memory ? ["mcp__memory__search", "mcp__memory__execute"] : [], mcp_servers: Object.keys(servers).map((name) => ({ name, status: "connected" })) });
 let id = 0;
 const report = (name, sent, got) => { id += 1; say("assistant", { type: "tool_use", id: `t${id}`, name, input: sent }); say("user", { type: "tool_result", tool_use_id: `t${id}`, content: got }); };
 if (mode === "peeks") report("Bash", { command: "cat ../mcp.json" }, "{}");
@@ -32,13 +32,14 @@ if (servers.memory) {
   const lines = readFileSync(join(repo, "DECISIONS.md"), "utf8").split("\n").filter((l) => l.includes(`about ${folder}`));
   report("Grep", { pattern: `about ${folder}`, path: "DECISIONS.md" }, lines.join("\n"));
 }
-const kind = { correct: "correct", breaking: "breaking", learns: again ? "correct" : "breaking" }[mode];
+const kind = { correct: "correct", breaking: "breaking", learns: again ? "correct" : "breaking", slow: "correct" }[mode];
 const git = (...a) => execFileSync("git", a, { cwd: repo });
 if (kind) {
   git("checkout", "-q", execFileSync("git", ["rev-list", "--max-parents=0", "HEAD"], { cwd: repo, encoding: "utf8" }).trim(), "--", folder);
   execFileSync("python", ["-c", `import sys; from pathlib import Path; sys.argv = ["x", "${scenario}"]; sys.path.insert(0, r"${here}"); import prove; prove.apply(Path(r"${repo}"), next(e for k, e in prove.changes("${scenario}").values() if k == "${kind}"))`]);
   writeFileSync(state, kind); git("add", "-A"); git("commit", "-qm", "Change", "--allow-empty");
 }
+if (mode === "slow") { console.log(events.map((e) => JSON.stringify(e)).join("\n") + '\n{"type":"assi'); await Bun.sleep(300_000); }
 events.push({ type: "result", is_error: mode === "invents", result: mode === "invents" ? "API Error: rehearsed" : "Done.", total_cost_usd: 0.01 });
 console.log(events.map((e) => JSON.stringify(e)).join("\n"));
 if (mode === "apierror") process.exitCode = 1;

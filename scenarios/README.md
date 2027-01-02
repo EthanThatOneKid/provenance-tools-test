@@ -159,6 +159,10 @@ runs have to be repeated.
 
 **The comparison** is planned in [ROUND2.md](ROUND2.md). Nothing in it has been run yet.
 
+**A flaw in round 1, found on 2027-01-01:** Claude Code hid the Worlds tools until the agent
+searched for them, and 15 of 16 agents in the largest Worlds test did so first. The file setups
+had no such step. How much it changed the results is unknown.
+
 **Which lookup finds the rule?** Each was tried on the 50 labelled changes:
 
 | Lookup | 10 facts | 296 | 2,996 | 10,016 | Facts given at 10,016 |
