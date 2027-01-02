@@ -62,10 +62,11 @@ Correct runs out of 30, on the linked scenarios:
 
 | | `file` | `file-tools` | `worlds` |
 | --- | --- | --- | --- |
-| Ethan | _to fill in_ | _to fill in_ | _to fill in_ |
-| Claude | 13 | 24 | 24 |
+| Claude, adopted by Ethan | 13 | 24 | 24 |
 
-What would change Ethan's mind about Worlds: _to fill in_
+Ethan chose to use Claude's guesses on 2027-01-01, before any run, so they are one prediction and
+not two. The bar for changing our minds about Worlds is the plan's own: it doesn't beat the plain
+file by at least 25 points, which is 8 of 30.
 
 ## What this can't show
 
