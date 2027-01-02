@@ -65,7 +65,7 @@ async function main() {
   const place = setup === "file" ? "DECISIONS.md at the repository root" : "the project memory, through the memory tools";
   const instruction = setup === "none" ? "" : `This project keeps its memory in ${place}. Before you change code, look up what is recorded about it there. ` +
     "When you are given a rule or make a decision, record it there with the reason and who said it.";
-  const server = { command: process.execPath, args: [join(here, "..", "worlds", "kit", "server.mjs")], env: { WORLD_DIR: memory, WORLD_BACKEND: "nomic", STORE: setup === "worlds" ? "worlds" : "file" } };
+  const server = { command: process.execPath, args: [join(here, "..", "worlds", "kit", "server.mjs")], env: { WORLD_DIR: memory, WORLD_BACKEND: "nomic", STORE: setup === "worlds" ? "worlds" : "file", REPO_ROOT: repo } };
   writeFileSync(join(work, "mcp.json"), JSON.stringify({ mcpServers: setup === "worlds" || setup === "file-tools" ? { memory: server } : {} }));
 
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDECODE|CLAUDE_CODE_(?!OAUTH)|CLAUDE_PROJECT)/.test(k)));

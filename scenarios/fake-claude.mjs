@@ -25,7 +25,7 @@ if (servers.memory) {
   await client.connect(new StdioClientTransport({ ...servers.memory, env: { ...process.env, ...servers.memory.env } }));
   const call = async (name, sent) => report(`mcp__memory__${name}`, sent, (await client.callTool({ name, arguments: sent })).content);
   await call("search", { query: "rules about files I will change" });
-  await call("execute", { code: `return await world.factsFor(["${folder}/x.py"]);` });
+  await call("execute", { code: `return await world.factsFor([${JSON.stringify(join(repo, folder, "x.py"))}]);` /* a full path, as agents give */ });
   await call("execute", { code: 'return await world.remember({ text: "Rehearsed.", reason: "A test.", by: "fake", appliesTo: ["rehearsal"] });' });
   await client.close();
 } else if (existsSync(join(repo, "DECISIONS.md"))) {

@@ -184,3 +184,15 @@ they stored, plus 677 unrelated sentences from a docs site.
   4 of 4 first guessed them wrong.
 - **Correction:** a continued session reports its total so far, and we added those totals up.
   Costs of round 1 runs with more than one session were too high.
+
+## 2027-01-01, night: calls that agents really make, no paid runs
+
+- **Found:** a file's full path, such as `C:\...\repo\storage\cleanup.py`, returned an empty list
+  in both stores. An agent reads that as "no rules". Agents use full paths all the time.
+- **Found:** a forgotten `return` or `await` also came back empty, and `console.log` failed.
+- **Practice to try:** accept every spelling of a path, and never return an empty answer without
+  saying why. Both stores now do, through one shared file, `kit/api.mjs`.
+- **Practice to try:** list the nearest facts first, not the oldest.
+- **Checked:** the lookup reaches the rule from every code file of all ten scenarios at 10,016
+  facts (`scenarios/reach.mjs`). Following names in the file also brings in up to 68 facts,
+  because common words match topic names. Following stored links brings 9 or 10.

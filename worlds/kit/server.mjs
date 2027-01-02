@@ -10,10 +10,12 @@ import { searchDocs } from "./docs.mjs";
 import { fileStore } from "./file.mjs";
 import { factsAround, query, remember, search } from "./memory.mjs";
 import { executeCode } from "./execute.mjs";
+import { agentApi } from "./api.mjs";
 
 const dir = process.env.WORLD_DIR, store = process.env.STORE ?? "worlds";
 const client = store === "worlds" && (await openWorld(process.env.WORLD_BACKEND ?? "nomic", dir));
-const api = store === "file" ? fileStore(join(dir, "DECISIONS.md")) : { factsFor: (paths, steps = 2) => factsAround(client, paths, steps), search: (text, limit = 10) => search(client, text, Math.min(limit, 50)), remember: (facts) => remember(client, facts), query: (sparql) => query(client, sparql) };
+const root = process.env.REPO_ROOT ?? process.cwd();
+const base = store === "file" ? fileStore(join(dir, "DECISIONS.md")) : { factsFor: (paths, steps = 2) => factsAround(client, paths, steps), search: (text, limit = 10) => search(client, text, Math.min(limit, 50)), remember: (facts) => remember(client, facts), query: (sparql) => query(client, sparql) };
 const TOOLS = [
   { name: "search", description: "Search the guides on how to use the project memory. It does not search the memory itself: to look up facts, use execute. Returns working examples.",
     inputSchema: { type: "object", properties: { query: { type: "string", description: "What you want to do, such as: record a decision" } }, required: ["query"] } },
@@ -27,7 +29,9 @@ server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
   const input = params.arguments ?? {};
   let out;
   if (params.name === "search") out = { text: searchDocs(String(input.query ?? ""), store) };
-  else if (params.name === "execute" && typeof input.code === "string") { const r = await executeCode(input.code, api); out = { text: r.ok ? JSON.stringify(r.result, null, 1) : `Error: ${r.error}`, isError: !r.ok, calls: r.calls }; }
+  else if (params.name === "execute" && typeof input.code === "string") { const { api, notes } = agentApi(base, root), r = await executeCode(input.code, api);
+    if (r.nothing) notes.push("Your code ran but returned nothing. Put return before the result, such as: return await world.factsFor([\"garden/water.py\"]);");
+    out = { text: (r.ok ? JSON.stringify(r.result, null, 1) : `Error: ${r.error}`) + notes.map((n) => `\n\nNote: ${n}`).join(""), isError: !r.ok, calls: r.calls }; }
   else out = { text: params.name === "execute" ? "Error: code must be a string" : `Error: unknown tool ${params.name}`, isError: true };
   appendFileSync(join(dir, "calls.jsonl"), JSON.stringify({ tool: params.name, input, output: out.text.slice(0, 2000), isError: Boolean(out.isError), calls: out.calls }) + "\n");
   return { content: [{ type: "text", text: out.text }], isError: Boolean(out.isError) };

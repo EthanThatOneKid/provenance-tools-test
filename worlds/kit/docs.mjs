@@ -5,7 +5,7 @@
 const REPLACED = { worlds: "Replaced facts are left out.", file: "A replaced fact can still be returned beside the newer one, which says what it replaces. The newer one counts." };
 export const DOCS = [
   { title: "Before you change code: read what is recorded about the files", words: "rules rule lookup find files folder change edit before constraints",
-    text: "factsFor takes the files you will change. It returns the current facts about them, their folders and the rest of their folder, and then facts about what those mention, as { id, text, about, by, date }. ${REPLACED} Add a search for anything that is not tied to a file.",
+    text: "factsFor takes the files you will change. It returns the current facts about them, their folders and the rest of their folder, and then facts about what those mention, nearest first, as { id, text, about, by, date }. ${REPLACED} Add a search for anything that is not tied to a file.",
     code: 'const rules = await world.factsFor(["garden/water.py"]);\nconst more = await world.search("watering in winter", 5);\nreturn { rules, more };' },
   { title: "Record a rule or a decision", words: "save store remember write import rdf turtle add fact decision reason",
     text: "remember takes plain fields and returns ids. No RDF is needed. text, reason, by and appliesTo are required. appliesTo lists files, folders or topics. Give an array to save several facts, all or none. If the fact names something with facts of its own, list it in mentions, so that later lookups reach it. A date is optional and defaults to today.",

@@ -84,7 +84,7 @@ test("docs are found by what an agent wants to do", () => {
 });
 test("calls can be chained and run at the same time", async () => {
   const r = await executeCode('const [id] = await world.remember({ text: "A", reason: "b", by: "c", appliesTo: ["x"] }); const [a, b] = await Promise.all([world.factsFor(["x"]), world.search("A")]); return [id === a[0].id, b.length];', api);
-  expect(r).toEqual({ ok: true, result: [true, 1], calls: ["remember", "factsFor", "search"] });
+  expect(r).toEqual({ ok: true, nothing: false, result: [true, 1], calls: ["remember", "factsFor", "search"] });
 });
 test("the code can reach nothing but world", async () => {
   for (const name of ["process", "require", "fetch", "Bun", "host", "WebSocket", "setTimeout"]) expect((await executeCode(`return typeof ${name}`, api)).result).toBe("undefined");

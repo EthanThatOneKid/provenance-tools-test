@@ -82,6 +82,7 @@ file by at least 25 points, which is 8 of 30.
 ## Before paid runs
 
 1. `bun test round2`, `bun test prompts`, `bun test facts`, and `bun test kit` in `worlds/` pass.
+1. `bun reach.mjs` finds the rule in every scenario, from a full Windows path, in both stores.
 1. Every scenario is rehearsed at full size with a stand-in for the model (`FAKE=learns`).
 1. `bun preflight.mjs` says "Ready". `all2.mjs` refuses to start otherwise.
 1. Three runs of `storage` without memory, since its files changed after the first three:

@@ -26,9 +26,10 @@ export function linesAround(facts, paths, steps = 2) {
   for (let step = 0; step < steps; step += 1) {
     const said = new Set(from.flatMap((f) => f.line.slice(f.line.indexOf(`about ${f.about}: `) + 8 + f.about.length).toLowerCase().match(/[a-z0-9]+/g) ?? []));
     from = [...topics].filter(([t]) => t.split("/").at(-1).split("-").every((w) => said.has(w.toLowerCase()))).flatMap(([, some]) => some).filter((f) => !found.has(f));
+    from = facts.filter((f) => from.includes(f));
     from.forEach((f) => found.add(f));
   }
-  return facts.filter((f) => found.has(f));
+  return [...found]; // Nearest first, as in memory.mjs.
 }
 
 /** searchLines ranks lines by BM25, the usual keyword score. */

@@ -92,7 +92,7 @@ export async function factsAround(client, paths, steps = 2) {
     from = next.filter((f) => !found.has(f.id)).map((f) => f.id);
     for (const f of next) found.set(f.id, f);
   }
-  return [...found.values()].sort((a, b) => a.date.localeCompare(b.date));
+  return [...found.values()]; // Nearest first: the files' own facts, then each step, oldest first within one.
 }
 
 /** search returns the current facts whose words or meaning match. */
